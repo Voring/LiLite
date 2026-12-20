@@ -71,12 +71,18 @@ jobs:
       - name: Build unsigned IPA
         run: |
           set -o pipefail
+          # 顺带把「这个表达式类型检查太慢」的位置也挖出来
+          printf '%s\n' 'OTHER_SWIFT_FLAGS = $(inherited) -Xfrontend -warn-long-expression-type-checking=120 -Xfrontend -warn-long-function-bodies=120' > /tmp/typecheck.xcconfig
+          export XCODE_XCCONFIG_FILE=/tmp/typecheck.xcconfig
           bash build.sh --release 2>&1 | tee build.log
 
       - name: Build errors
         if: failure()
         run: |
           grep -E "error:|The following build commands failed" build.log > build-errors.txt || true
+          grep -E "took [0-9]+ms to type-check" build.log | sort -u > slow-typecheck.txt || true
+          echo '--- 最慢的表达式 ---'
+          head -40 slow-typecheck.txt
           {
             echo '### 编译错误'
             echo '```'
@@ -90,7 +96,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-errors
-          path: build-errors.txt
+          path: |
+            build-errors.txt
+            slow-typecheck.txt
 
       - name: Inspect output
         run: ls -lh dist/
