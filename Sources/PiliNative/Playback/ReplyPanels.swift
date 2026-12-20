@@ -196,7 +196,7 @@ private struct ReplyPanelDrag: ViewModifier {
       }
       .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = max(1, $0) }
       .onPreferenceChange(ReplyPanelSwipeLock.self) { locked = $0 }
-      .coordinateSpace(name: Self.space))
+      .coordinateSpace(name: Self.space)
   }
   private func settle(_ value: CGFloat, velocity: CGFloat) {
     let far = value > min(150, height * 0.28) || (value > 12 && velocity > 650)

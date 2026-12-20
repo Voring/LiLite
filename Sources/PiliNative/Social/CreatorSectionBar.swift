@@ -32,7 +32,7 @@ struct CreatorSectionBar: View {
       .background(alignment: .topLeading) {
         PagerIndicator(choices: tabs.map(\.param), motion: motion, frames: frames)
       }
-      .coordinateSpace(name: "sections"))
+      .coordinateSpace(name: "sections")
       .padding(.horizontal, 16)
     }
     .scrollClipDisabled()
