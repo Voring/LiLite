@@ -49,6 +49,9 @@ jobs:
       - name: Install toolchain
         run: |
           brew install meson ninja pkg-config nasm
+          # libplacebo 的 glsl_preproc 用 jinja2 生成 shader，brew 的 meson 自带的 python 里没有
+          MESON_PY=$(head -1 "$(command -v meson)" | sed 's/^#!//')
+          "$MESON_PY" -m pip install --break-system-packages --quiet jinja2
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           meson --version && ninja --version && pkg-config --version
