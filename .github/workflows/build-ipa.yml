@@ -140,5 +140,5 @@ jobs:
           [ -f dist/PiliNative-release-unsigned.dSYM.zip ] && FILES+=(dist/PiliNative-release-unsigned.dSYM.zip)
           [ -f dist/MPV-relink.tar.gz ] && FILES+=(dist/MPV-relink.tar.gz)
           NOTES="未签名 IPA（iOS 16.4 及以上），用 AltStore / SideStore / TrollStore 等自签工具安装。
-          构建自 ${GITHUB_SHA:0:7}，Xcode $(xcodebuild -version | head -1 | awk '{print $2}')。"
+          构建自 ${GITHUB_SHA:0:7}，Xcode $(xcodebuild -version | awk 'NR==1{print $2}')。"
           gh release create "$TAG" "${FILES[@]}" --title "LiLite ${TAG}" --notes "$NOTES" --generate-notes $PRE
