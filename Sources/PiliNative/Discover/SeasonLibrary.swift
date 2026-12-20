@@ -169,7 +169,7 @@ struct FollowedSeasons: View {
             Button {
               guard !current else { return }
               TouchFeedback.light()
-              withAnimation(.snappy(duration: 0.28)) { type = kind }
+              withAnimation(.liSnappy(0.28)) { type = kind }
             } label: {
               VStack(spacing: 5) {
                 // The semibold title's width reserved, so the weight change never shifts the tabs.
@@ -196,7 +196,7 @@ struct FollowedSeasons: View {
           Button {
             guard !current else { return }
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.25)) { status = value }
+            withAnimation(.liSnappy(0.25)) { status = value }
           } label: {
             Text(statusText(value))
               .piliFont(size: 13, weight: current ? .semibold : .regular)
@@ -209,7 +209,7 @@ struct FollowedSeasons: View {
         if mine {
           Button {
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.25)) {
+            withAnimation(.liSnappy(0.25)) {
               selecting.toggle()
               selected = []
             }

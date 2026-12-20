@@ -53,8 +53,8 @@ extension View {
 /// whenever the page's state changes, and the `withAnimation` around such a change never reached
 /// it — the intro opened in one jump. Read inside the intro, a change redraws it in place, in the
 /// tap's transaction.
-@Observable final class IntroExpansion {
-  var open = false
+final class IntroExpansion: ObservableObject {
+  @Published var open = false
 }
 
 extension OfficialIntro {

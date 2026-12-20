@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-// The deployment target is iOS 17. Each wrapper here calls the newer system API where it exists
-// (so iOS 18 and iOS 26 keep exactly the behaviour they had) and falls back on older systems.
+// The deployment target is iOS 16.4. Each wrapper here calls the newer system API where it exists
+// (so iOS 17, 18 and 26 keep exactly the behaviour they had) and falls back on older systems.
 
 extension View {
   /// `safeAreaBar` (iOS 26, with the bar's scroll edge effect), or `safeAreaInset` before.
@@ -108,7 +108,7 @@ enum PiliScrollPhase: Equatable {
 }
 
 extension View {
-  /// `onScrollGeometryChange` (iOS 18). On iOS 17 the underlying UIScrollView is observed.
+  /// `onScrollGeometryChange` (iOS 18). Before iOS 18 the underlying UIScrollView is observed.
   func piliOnScrollGeometryChange<T: Equatable>(
     for type: T.Type, of transform: @escaping (PiliScrollGeometry) -> T,
     action: @escaping (_ old: T, _ new: T) -> Void

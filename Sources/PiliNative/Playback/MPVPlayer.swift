@@ -86,7 +86,7 @@ import UIKit
     interruptions = PlaybackSessionEvents { [weak self] signal in self?.interruption(signal) }
     for name in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification, UIApplication.didBecomeActiveNotification] {
       notifications.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
-        MainActor.assumeIsolated {
+        piliAssumeMainActor {
           guard let self else { return }
           let position = self.currentTime().seconds
           let host = ProcessInfo.processInfo.systemUptime
@@ -119,7 +119,7 @@ import UIKit
     }
   }
   deinit {
-    MainActor.assumeIsolated { picture?.invalidate() }
+    piliAssumeMainActor { picture?.invalidate() }
     for token in notifications { NotificationCenter.default.removeObserver(token) }
     let client = core
     client.stop()
@@ -259,7 +259,7 @@ import UIKit
   func addPeriodicTimeObserver(forInterval interval: CMTime, queue: DispatchQueue?, using block: @escaping (CMTime) -> Void) -> Any {
     let token = ClockToken()
     let timer = Timer(timeInterval: max(0.05, interval.seconds), repeats: true) { [weak self] _ in
-      MainActor.assumeIsolated { if let self { block(self.currentTime()) } }
+      piliAssumeMainActor { if let self { block(self.currentTime()) } }
     }
     token.timer = timer
     RunLoop.main.add(timer, forMode: .common)

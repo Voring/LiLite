@@ -198,7 +198,7 @@ struct GalleryViewer: View {
         if v.translation.width > 90 || v.predictedEndTranslation.width > 240 {
           close()
         } else {
-          withAnimation(.snappy(duration: 0.25)) { swipe = 0 }
+          withAnimation(.liSnappy(0.25)) { swipe = 0 }
         }
       }
   }
@@ -225,7 +225,7 @@ struct GalleryViewer: View {
         Spacer()
         if photos.count > 1 {
           Text("\(page + 1)/\(photos.count)").font(.system(size: 15, weight: .medium)).monospacedDigit()
-            .contentTransition(.numericText()).animation(.snappy(duration: 0.2), value: page)
+            .contentTransition(.numericText()).animation(.liSnappy(0.2), value: page)
         }
         Spacer()
         Color.clear.frame(width: 40, height: 40)
@@ -295,7 +295,7 @@ struct NativeGallery: View {
         if v.translation.width > 90 || v.predictedEndTranslation.width > 240 {
           close?()
         } else {
-          withAnimation(.snappy(duration: 0.25)) { swipe = 0 }
+          withAnimation(.liSnappy(0.25)) { swipe = 0 }
         }
       }
   }

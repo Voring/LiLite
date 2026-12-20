@@ -202,7 +202,7 @@ private struct HomeSeasonSchedule: View {
                 let current = d.id == (selected ?? days.first?.id)
                 Button {
                   TouchFeedback.light()
-                  withAnimation(.snappy(duration: 0.25)) { selected = d.id }
+                  withAnimation(.liSnappy(0.25)) { selected = d.id }
                 } label: {
                   VStack(spacing: 2) {
                     Text(d.is_today == 1 ? "今天" : Self.weekday(d.date_ts)).font(.caption.weight(.semibold))
@@ -219,7 +219,7 @@ private struct HomeSeasonSchedule: View {
           }
           .scrollIndicators(.hidden).scrollClipDisabled()
           .onAppear { if let s = selected { proxy.scrollTo(s, anchor: .center) } }
-          .onChange(of: selected) { _, v in withAnimation(.snappy) { proxy.scrollTo(v, anchor: .center) } }
+          .onChange(of: selected) { _, v in withAnimation(.liSnappy) { proxy.scrollTo(v, anchor: .center) } }
         }
       }
       if let failure {

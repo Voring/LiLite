@@ -59,7 +59,7 @@ struct SpacePrivacy: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
       }
     }
-    .animation(.snappy, value: dirty)
+    .animation(.liSnappy, value: dirty)
     .onDisappear {
       // Like the original page, leaving saves what was changed.
       if dirty { Task { await save() } }

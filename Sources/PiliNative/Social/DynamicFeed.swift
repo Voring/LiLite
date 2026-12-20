@@ -125,9 +125,9 @@ private struct AccountDynamicFeed: View {
           }
       }
     }
-    .animation(.snappy(duration: 0.25), value: kind)
+    .animation(.liSnappy(0.25), value: kind)
     .navigationTitle("动态")
-    .toolbarTitleDisplayMode(.inline)
+    .navigationBarTitleDisplayMode(.inline)
     .piliRemovingToolbarTitle()
     .toolbar(wide ? .hidden : .automatic, for: .navigationBar)
     .toolbar { if !wide { actions(glass: false) } }
@@ -248,7 +248,7 @@ private struct AccountDynamicFeed: View {
           }.equatable()
           if !d.foldIDs.isEmpty, !Set(d.foldIDs).isSubset(of: expanded) {
             Button {
-              withAnimation(.snappy) { unfolded[scope, default: []].formUnion(d.foldIDs) }
+              withAnimation(.liSnappy) { unfolded[scope, default: []].formUnion(d.foldIDs) }
             } label: {
               HStack(spacing: 4) {
                 Text(d.foldTitle)

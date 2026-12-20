@@ -40,7 +40,7 @@ import UIKit
     ] {
       notes.append(
         n.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-          MainActor.assumeIsolated {
+          piliAssumeMainActor {
             self?.suspend(String(describing: name.rawValue))
             if name == UIApplication.didReceiveMemoryWarningNotification {
               self?.retryAfter = CACurrentMediaTime() + 12
@@ -49,14 +49,14 @@ import UIKit
         })
     }
     notes.append(n.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { [weak self] note in
-      MainActor.assumeIsolated {
+      piliAssumeMainActor {
         guard let self, self.sound?.configurationStopped(note.object) == true else { return }
         self.suspend("engine-configuration")
       }
     })
     notes.append(
       n.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) {
-        [weak self] _ in MainActor.assumeIsolated { self?.transportChanged() }
+        [weak self] _ in piliAssumeMainActor { self?.transportChanged() }
       })
   }
   private static func owner(_ p: AVPlayer) -> PresentationSession? {
@@ -180,7 +180,7 @@ import UIKit
     let n = NotificationCenter.default
     jump = n.addObserver(forName: .AVPlayerItemTimeJumped, object: current, queue: .main) {
       [weak self, weak current] _ in
-      MainActor.assumeIsolated {
+      piliAssumeMainActor {
         guard let self, let current, self.item === current, let player = self.player else { return }
         let host = CACurrentMediaTime(), rate = player.timeControlStatus == .playing ? Double(player.rate) : 0
         guard self.continuity.jumped(to: current.currentTime().seconds, host: host, rate: rate) else { return }

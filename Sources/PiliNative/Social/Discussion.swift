@@ -458,7 +458,7 @@ struct Discussion: View {
       Spacer(minLength: 8)
       Button {
         TouchFeedback.light()
-        withAnimation(.snappy(duration: 0.25)) {
+        withAnimation(.liSnappy(0.25)) {
           chosenSort = sort == 3 ? 2 : 3
           loadedForWriting = false
         }
@@ -489,7 +489,7 @@ struct Discussion: View {
         if sortable {
           Button {
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.25)) {
+            withAnimation(.liSnappy(0.25)) {
               chosenSort = sort == 3 ? 2 : 3
               loadedForWriting = false
               foldCard = nil
@@ -712,7 +712,7 @@ struct Discussion: View {
     let reserve: CGFloat =
       composerPanel != nil ? max(base, keyboardSpace) : (keyboardShown ? keyboardSpace : 0)
     return VStack(spacing: 0) {
-      Color.clear.contentShape(.rect)
+      Color.clear.contentShape(Rectangle())
         .onTapGesture { if !sending && !importing { writing = false } }
         .accessibilityLabel("关闭评论面板").accessibilityAddTraits(.isButton)
       composerBody(canSend: canSend, prompt: prompt, reserve: reserve)
@@ -892,7 +892,7 @@ struct Discussion: View {
         .background(
           selected ? Color.accentColor.opacity(0.14) : Color.clear,
           in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .contentShape(.rect)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain).accessibilityLabel(label)
   }
@@ -1246,22 +1246,17 @@ struct Discussion: View {
     HStack(spacing: 4) {
       // The official comment like: the line thumb, filled and pink once liked, with a pop.
       BiliIconShape(icon: active ? .likeFill : .like).frame(width: 17, height: 17)
-        .keyframeAnimator(initialValue: CGFloat(1), trigger: active) { view, scale in
-          view.scaleEffect(scale)
-        } keyframes: { _ in
-          KeyframeTrack {
-            CubicKeyframe(active ? 1.3 : 0.88, duration: 0.12)
-            SpringKeyframe(1, duration: 0.4, spring: .bouncy(duration: 0.4, extraBounce: 0.2))
-          }
-        }
+        .piliPop(
+          trigger: active, peak: active ? 1.3 : 0.88,
+          settle: .liBouncy(0.4, extraBounce: 0.2))
       if let n = r.like, n > 0 {
         Text(Int64(n).formatted(.number.notation(.compactName))).monospacedDigit()
           .contentTransition(.numericText())
       }
     }
     .foregroundStyle(active ? Color.accentColor : Color.secondary)
-    .animation(.snappy(duration: 0.25), value: active)
-    .animation(.snappy(duration: 0.25), value: r.like)
+    .animation(.liSnappy(0.25), value: active)
+    .animation(.liSnappy(0.25), value: r.like)
     .accessibilityElement(children: .combine).accessibilityLabel("点赞 \(r.like ?? 0)")
   }
   @MainActor private func change(_ r: Reply, _ kind: String, _ flag: String, as uid: String) async {

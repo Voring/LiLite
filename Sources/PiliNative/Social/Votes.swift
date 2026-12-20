@@ -159,7 +159,7 @@ struct VoteView: View {
           if on { RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.accentColor, lineWidth: 1) }
         }
         .contentShape(Rectangle())
-        .animation(.snappy, value: reveal)
+        .animation(.liSnappy, value: reveal)
       }.disabled(locked || busy).buttonStyle(.plain)
     }
   }

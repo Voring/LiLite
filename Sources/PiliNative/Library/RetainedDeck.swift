@@ -1,9 +1,8 @@
 import SwiftUI
-import Observation
 
-@MainActor @Observable final class PagerIndicatorMotion {
-  private(set) var progress: CGFloat = 0
-  private(set) var nearestIndex = 0
+@MainActor final class PagerIndicatorMotion: ObservableObject {
+  @Published private(set) var progress: CGFloat = 0
+  @Published private(set) var nearestIndex = 0
 
   func update(_ value: CGFloat) {
     guard value.isFinite, value != progress else { return }
@@ -16,7 +15,7 @@ import Observation
 /// Only the capsule observes the fractional position on every scrolling frame.
 struct PagerIndicator<Choice: Hashable>: View {
   let choices: [Choice]
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let frames: [Choice: CGRect]
 
   var body: some View {
@@ -95,7 +94,7 @@ struct RetainedDeck<Choice:Hashable,Content:View>:View {
   }
   @ViewBuilder private func sizedPage(_ choice: Choice) -> some View {
     if let viewport { page(choice).frame(width: viewport.width, height: viewport.height) }
-    else { page(choice).containerRelativeFrame([.horizontal, .vertical]) }
+    else { page(choice).frame(width: pageWidth > 0 ? pageWidth : nil) }
   }
   private func adjacent(_ key:Choice)->Bool {
     guard swipe, let i=choices.firstIndex(of:center ?? selection), let j=choices.firstIndex(of:key) else{return false}
@@ -144,7 +143,7 @@ struct RetainedDeck<Choice:Hashable,Content:View>:View {
         }
         .onChange(of: selection) { _, value in
           guard scrolled != value else { return }
-          withAnimation(.smooth(duration: 0.32)) { scrolled = value }
+          withAnimation(.liSmooth(0.32)) { scrolled = value }
         }
         }
       } else {

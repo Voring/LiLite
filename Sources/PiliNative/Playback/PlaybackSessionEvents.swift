@@ -13,7 +13,7 @@ import UIKit
     func observe(_ name: Notification.Name, _ decode: @escaping (Notification) -> Signal?) {
       subscriptions.append(center.addObserver(forName: name, object: session, queue: .main) { notice in
         guard let event = decode(notice) else { return }
-        MainActor.assumeIsolated { receive(event) }
+        piliAssumeMainActor { receive(event) }
       })
     }
     if #available(iOS 27, *) {
@@ -74,7 +74,7 @@ import UIKit
     rateObserver = NotificationCenter.default.addObserver(
       forName: AVPlayer.rateDidChangeNotification, object: nil, queue: .main
     ) { [weak self] n in
-      MainActor.assumeIsolated {
+      piliAssumeMainActor {
         guard let self, let p = n.object as? AVPlayer, self.registered.contains(p) else { return }
         let cause = n.userInfo?[AVPlayer.rateDidChangeReasonKey]
         let why = (cause as? AVPlayer.RateDidChangeReason)?.rawValue ?? cause as? String

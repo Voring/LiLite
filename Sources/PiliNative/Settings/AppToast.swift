@@ -25,7 +25,7 @@ private struct AppToastHost: ViewModifier {
         guard let text = note.object as? String, !text.isEmpty else { return }
         let t = UUID()
         token = t
-        withAnimation(.snappy(duration: 0.35)) { message = text }
+        withAnimation(.liSnappy(0.35)) { message = text }
         UIAccessibility.post(notification: .announcement, argument: text)
         Task { @MainActor in
           try? await Task.sleep(for: .seconds(2.4))

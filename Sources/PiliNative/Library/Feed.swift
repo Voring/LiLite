@@ -4,31 +4,31 @@ enum Shelf: String, CaseIterable {
   case recommended = "推荐"
   case popular = "热门"
 }
-/// Observed property by property: the feed redraws when its videos change, and only the footer
-/// when a page starts or stops loading (as an ObservableObject every flag re-rendered the feed).
-@MainActor @Observable
-final class FeedModel {
-  private(set) var videos: [Video] = []
-  @ObservationIgnored private var positions: [String: Int] = [:]
-  @ObservationIgnored private var contentRevision = 0
-  var error: String?
-  var busy = false
-  var finished = false
-  @ObservationIgnored private var retainedStart: String?
-  private(set) var retainedIndex: Int?
-  var autoCursor:Int?
-  @ObservationIgnored private(set) var loaded = false
-  @ObservationIgnored private var page = 0
-  @ObservationIgnored private var token = UUID()
-  @ObservationIgnored private var emptyRun = 0
+/// iOS 16.4 没有 Observation：只有列表本身和分页状态用 `@Published` 发布，其余（游标、位置表、
+/// 请求代次）保持普通属性，翻页时不会带着整个信息流重绘。
+@MainActor
+final class FeedModel: ObservableObject {
+  @Published private(set) var videos: [Video] = []
+  private var positions: [String: Int] = [:]
+  private var contentRevision = 0
+  @Published var error: String?
+  @Published var busy = false
+  @Published var finished = false
+  private var retainedStart: String?
+  @Published private(set) var retainedIndex: Int?
+  @Published var autoCursor:Int?
+  private(set) var loaded = false
+  private var page = 0
+  private var token = UUID()
+  private var emptyRun = 0
   private struct Request { let shelf:Shelf, reset:Bool, page:Int }
-  @ObservationIgnored private var failed:Request?
+  private var failed:Request?
   /// A next page that came back while the list was moving, put in once it stops (or once the
   /// reader is about to run out). Putting a page in costs 80–150 ms on an iPad's five columns,
   /// one hitch per page right in the middle of a fling.
-  @ObservationIgnored private var held: (() -> Void)?
-  @ObservationIgnored var moving = false { didSet { if !moving { releaseHeld() } } }
-  @ObservationIgnored var nearBottom = false { didSet { if nearBottom { releaseHeld() } } }
+  private var held: (() -> Void)?
+  var moving = false { didSet { if !moving { releaseHeld() } } }
+  var nearBottom = false { didSet { if nearBottom { releaseHeld() } } }
   private func releaseHeld() {
     guard let apply = held else { return }
     held = nil
@@ -138,7 +138,7 @@ struct FeedView: View {
   @AppStorage("feed.mobile") private var mobile = true
   @AppStorage(NavigationLayout.key) private var layoutData = Data()
   @State private var shelf = NavigationRules.firstChannel(NavigationLayout.current().channels)
-  @State private var channelMotion = PagerIndicatorMotion()
+  @StateObject private var channelMotion = PagerIndicatorMotion()
   @State private var windowInsets = FeedHeaderInsets()
   @Environment(\.collapseHomeSearch) private var collapseSearch
   @Environment(\.interfaceScaled) private var interfaceScaled
@@ -278,7 +278,7 @@ struct FeedView: View {
       }
       .piliTabRoot(.home)
       .navigationTitle("首页")
-      .toolbarTitleDisplayMode(.inline)
+      .navigationBarTitleDisplayMode(.inline)
       .piliRemovingToolbarTitle()
       .navigationDestination(for: Video.self) { DetailView(initial: $0) }
     }
@@ -338,7 +338,7 @@ private struct HomeDeck: View, Equatable {
   /// The selection when this value was made: the binding alone would compare equal to itself.
   let selected: HomeChannel
   @Binding var shelf: HomeChannel
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let viewport: CGSize, under: CGFloat
   let shelfID: String
   nonisolated static func == (a: Self, b: Self) -> Bool {
@@ -443,7 +443,7 @@ private struct FeedHeaderShade: View {
 private struct HomeChannelBar: View {
   let channels: [HomeChannel]
   @Binding var shelf: HomeChannel
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   var inset: CGFloat = 16
   /// Centred when the chips are narrower than the bar, as in the official app; they scroll as
   /// before once they overflow it.
@@ -487,7 +487,7 @@ private struct HomeChannelBar: View {
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
         .onChange(of: shelf, initial: true) { _, c in
-          withAnimation(.snappy) { proxy.scrollTo(c, anchor: .center) }
+          withAnimation(.liSnappy) { proxy.scrollTo(c, anchor: .center) }
         }
     }
   }
@@ -495,7 +495,7 @@ private struct HomeChannelBar: View {
 /// Keep the capsule in its chip's coordinates when the entire header is settling vertically.
 private struct HomeChannelHighlight: View {
   let index: Int, lastIndex: Int
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let nextWidth: CGFloat?
   let spacing: CGFloat
 
@@ -618,7 +618,7 @@ private struct MobileFeedAuthorizationTip: View {
 /// next page by itself, as the original's endless feed does; the button only stays for a feed
 /// that stopped after several pages came back empty.
 private struct ShelfFooter: View {
-  let model: FeedModel
+  @ObservedObject var model: FeedModel
   let start: (_ retry: Bool) -> Void
   /// Asks for the next page if the end of the list is (still) on screen.
   let more: () -> Void
@@ -646,7 +646,8 @@ private struct ShelfFooter: View {
 /// Loads the channel when it is prepared and tracks whether it is on screen, reading the
 /// channel environment here so its changes (every tab switch) do not re-render the feed.
 private struct ShelfActivation: ViewModifier {
-  let model: FeedModel, paging: FeedScrollPaging, shelf: Shelf
+  @ObservedObject var model: FeedModel
+  let paging: FeedScrollPaging, shelf: Shelf
   @Environment(\.activeCatalogPage) private var active
   @Environment(\.preparedCatalogPage) private var prepared
   func body(content: Content) -> some View {
@@ -698,7 +699,7 @@ private struct VideoShelf: View, Equatable {
   @State private var notice: String?
   let shelf: Shelf
   var openRank: (() -> Void)? = nil
-  @State private var model = FeedModel()
+  @StateObject private var model = FeedModel()
   /// Unobserved: whether this channel is the one on screen, the running page load and the drag
   /// that may request one. Tab switches and loads used to re-render the whole feed through them.
   @State private var paging = FeedScrollPaging()

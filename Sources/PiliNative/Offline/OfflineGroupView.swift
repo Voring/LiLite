@@ -136,7 +136,7 @@ struct OfflineGroupView: View {
           }
         }
         Button {
-          withAnimation(.snappy) { selecting.toggle() }
+          withAnimation(.liSnappy) { selecting.toggle() }
           checked = []
         } label: {
           if selecting { Text("完成") } else { Label("多选", systemImage: "checklist") }

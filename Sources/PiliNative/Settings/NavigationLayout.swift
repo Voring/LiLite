@@ -16,7 +16,7 @@ struct NavigationLayoutPanel: View {
   @Environment(\.dismiss) private var dismiss
   private func addRow(_ title: String, _ action: @escaping () -> Void) -> some View {
     Button {
-      withAnimation(.snappy(duration: 0.25)) { action() }
+      withAnimation(.liSnappy(0.25)) { action() }
     } label: {
       HStack(spacing: 10) {
         Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(.white, .green)
@@ -101,14 +101,14 @@ struct NavigationLayoutPanel: View {
       }.settingAnchor("NavigationLayoutPanel/我的页预览")
       Section {
         Button("恢复默认布局", role: .destructive) {
-          withAnimation(.snappy) { draft = NavigationLayout() }
+          withAnimation(.liSnappy) { draft = NavigationLayout() }
         }
         .frame(maxWidth: .infinity)
         .settingAnchor("NavigationLayoutPanel/恢复默认布局")
       }
       if let message { Text(message).font(.footnote).foregroundStyle(.red) }
     }.environment(\.editMode, .constant(.active))
-    .animation(.snappy(duration: 0.25), value: draft)
+    .animation(.liSnappy(0.25), value: draft)
     .navigationTitle("导航布局").toolbar {
       Button("保存") {
         do {

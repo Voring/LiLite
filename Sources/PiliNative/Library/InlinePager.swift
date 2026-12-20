@@ -1,19 +1,18 @@
-import Observation
 import SwiftUI
 
 /// Pages of rows that live inside a page's own scroll view (a creator space section under a
 /// pinned tab bar), instead of a list with its own scroller. The owner keeps it, so switching
 /// sections and coming back keeps what was loaded.
-@MainActor @Observable final class InlinePager<Item: Identifiable> where Item.ID: Hashable {
+@MainActor final class InlinePager<Item: Identifiable>: ObservableObject where Item.ID: Hashable {
   typealias Fetch = (String?) async throws -> Page<Item>
-  private(set) var items: [Item] = []
-  private(set) var next: String?
-  private(set) var busy = false
-  private(set) var loaded = false
-  private(set) var failure: String?
-  @ObservationIgnored private(set) var key: String?
-  @ObservationIgnored private var fetch: Fetch?
-  @ObservationIgnored private var task: Task<Void, Never>?
+  @Published private(set) var items: [Item] = []
+  @Published private(set) var next: String?
+  @Published private(set) var busy = false
+  @Published private(set) var loaded = false
+  @Published private(set) var failure: String?
+  private(set) var key: String?
+  private var fetch: Fetch?
+  private var task: Task<Void, Never>?
 
   /// Starts over when `key` changes; otherwise keeps the loaded rows.
   func start(key: String, fetch: @escaping Fetch) {
@@ -67,7 +66,7 @@ import SwiftUI
 /// Loading, retry, empty and "no more" states under an `InlinePager`'s rows, and the trigger that
 /// fetches the next page as the end comes into view.
 struct InlinePagerFooter<Item: Identifiable>: View where Item.ID: Hashable {
-  let pager: InlinePager<Item>
+  @ObservedObject var pager: InlinePager<Item>
   var empty = "暂无内容"
   var body: some View {
     Group {

@@ -112,7 +112,7 @@ struct LiveRoomTabs: View {
     .padding(.horizontal, 16)
     }
     .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-    .animation(.snappy(duration: 0.25), value: selected)
+    .animation(.liSnappy(0.25), value: selected)
     .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.08)).frame(height: 0.5) }
   }
 }

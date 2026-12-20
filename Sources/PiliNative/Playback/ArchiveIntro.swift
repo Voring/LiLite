@@ -55,7 +55,7 @@ struct ArchivePartStrip: View {
         }.scrollClipDisabled().padding(.horizontal, -16)
           .onAppear { if let current { proxy.scrollTo(current, anchor: .center) } }
           .onChange(of: current) { _, id in
-            if let id { withAnimation(.snappy) { proxy.scrollTo(id, anchor: .center) } }
+            if let id { withAnimation(.liSnappy) { proxy.scrollTo(id, anchor: .center) } }
           }
       }
     }

@@ -118,14 +118,14 @@ enum EsportsService {
 
 /// The season a match room carries: its contests, loaded once and shared by the room's 赛程, 回放
 /// and 选手评分 tabs.
-@MainActor @Observable final class LiveMatchStore {
+@MainActor final class LiveMatchStore: ObservableObject {
   let contest: EsportsContest
-  private(set) var rows: [EsportsContest] = []
-  private(set) var earlier: Int64?
-  private(set) var later: Int64?
-  private(set) var loading = false
-  private(set) var issue: String?
-  private var started = false
+  @Published private(set) var rows: [EsportsContest] = []
+  @Published private(set) var earlier: Int64?
+  @Published private(set) var later: Int64?
+  @Published private(set) var loading = false
+  @Published private(set) var issue: String?
+  @Published private var started = false
   init(contest: EsportsContest) { self.contest = contest }
   var finished: [EsportsContest] {
     rows.filter { $0.status == 3 && $0.replay != nil }.sorted { ($0.start ?? 0) > ($1.start ?? 0) }
@@ -173,7 +173,7 @@ enum LiveMatchTab: String, CaseIterable, Identifiable {
 
 /// One of the match tabs, on the room's dark page.
 struct LiveMatchPane: View {
-  let store: LiveMatchStore
+  @ObservedObject var store: LiveMatchStore
   let tab: LiveMatchTab
   /// Stops the room's stream when a replay or a match page is opened from here.
   let pauseLive: () -> Void

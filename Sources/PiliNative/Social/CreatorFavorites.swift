@@ -60,7 +60,7 @@ struct CreatorFavorites: View {
             }
           } header: {
             Button {
-              withAnimation(.snappy(duration: 0.25)) { expanded[i].toggle() }
+              withAnimation(.liSnappy(0.25)) { expanded[i].toggle() }
             } label: {
               HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(names[i]).font(.headline).foregroundStyle(.primary)

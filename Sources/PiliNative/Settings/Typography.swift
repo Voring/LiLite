@@ -201,7 +201,7 @@ struct TypographyPanel: View {
         .padding(16)
         .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-        .animation(.snappy(duration: 0.2), value: draft)
+        .animation(.liSnappy(0.2), value: draft)
       } header: {
         Text("预览")
       }

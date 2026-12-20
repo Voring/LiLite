@@ -63,8 +63,8 @@ struct SpeedSettings: View {
       }.settingAnchor("SpeedSettings/可选倍速")
       if let issue { Text(issue).font(.footnote).foregroundStyle(.red) }
     }
-    .animation(.snappy(duration: 0.25), value: values)
-    .animation(.snappy(duration: 0.25), value: automatic)
+    .animation(.liSnappy(0.25), value: values)
+    .animation(.liSnappy(0.25), value: automatic)
     .navigationTitle("播放倍速").toolbar{
       Button("重置列表"){UserDefaults.standard.removeObject(forKey:SpeedPresets.key);issue=nil}
     }.alert("添加倍速", isPresented: $adding) {

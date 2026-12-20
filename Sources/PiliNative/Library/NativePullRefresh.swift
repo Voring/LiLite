@@ -1,5 +1,4 @@
 import SwiftUI
-import Observation
 
 /// UIKit exposes neither the arm distance nor the resting position of UIRefreshControl.
 /// Observe the touched scroll view's own pan without taking its delegate or intercepting row taps.
@@ -7,7 +6,7 @@ struct NativePullRefresh: ViewModifier {
   @MainActor static func repeatTab(on scroll:UIScrollView) -> Bool { PullMarker.Marker.repeatTab(on:scroll) }
   let refresh: @MainActor () async -> Void
   @AppStorage(InterfaceInteraction.displacement) private var preference = 20.0
-  @State private var model = PullState()
+  @StateObject private var model = PullState()
   func body(content: Content) -> some View {
     let height = InterfaceInteraction.distance(preference)
     content.scrollBounceBehavior(.always, axes: .vertical)
@@ -22,11 +21,11 @@ struct NativePullRefresh: ViewModifier {
       .accessibilityAction(named: "刷新") { model.start(refresh) }
       .onDisappear { model.stop() }
   }
-  @MainActor @Observable final class PullState {
-    var progress = 0.0
-    var working = false
-    @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var stamp = UUID()
+  @MainActor final class PullState: ObservableObject {
+    @Published var progress = 0.0
+    @Published var working = false
+    private var task: Task<Void, Never>?
+    private var stamp = UUID()
     func drag(_ distance: Double, height: Double) {
       guard !working else { return }
       let next = min(1, max(0, distance / InterfaceInteraction.refreshThreshold(height)))

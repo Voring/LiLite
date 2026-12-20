@@ -97,7 +97,7 @@ private struct SeasonIndexBody: View {
       HStack {
         if groups.count > 4 {
           Button {
-            withAnimation(.snappy(duration: 0.25)) { expand.toggle() }
+            withAnimation(.liSnappy(0.25)) { expand.toggle() }
           } label: {
             Label(expand ? "收起筛选" : "更多筛选", systemImage: expand ? "chevron.up" : "chevron.down")
           }

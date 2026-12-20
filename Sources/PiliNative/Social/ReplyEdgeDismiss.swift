@@ -100,7 +100,7 @@ struct SelectionCancelBack: ViewModifier {
       .navigationBarBackButtonHidden(active)
       .toolbar {
         if active {
-          ToolbarItem(placement: .topBarLeading) {
+          ToolbarItem(placement: .navigationBarLeading) {
             Button("取消选择", systemImage: "chevron.backward", action: cancel)
           }
         }

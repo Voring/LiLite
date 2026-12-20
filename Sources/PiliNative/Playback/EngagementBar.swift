@@ -94,7 +94,7 @@ struct ArchiveActionColumn: View {
     }
     .padding(.top, d(3))
     .animation(.easeOut(duration: 0.2), value: active)
-    .animation(.snappy(duration: 0.25), value: title)
+    .animation(.liSnappy(0.25), value: title)
     .frame(minWidth: 56, maxWidth: fills ? .infinity : 64)
     .frame(height: d(58), alignment: .top).contentShape(Rectangle())
   }
@@ -106,14 +106,9 @@ private struct ActionPop: ViewModifier {
   let pulse: Int, lit: Bool
   @Environment(\.accessibilityReduceMotion) private var reduce
   func body(content: Content) -> some View {
-    content.keyframeAnimator(initialValue: CGFloat(1), trigger: pulse) { view, scale in
-      view.scaleEffect(scale)
-    } keyframes: { _ in
-      KeyframeTrack {
-        CubicKeyframe(reduce ? 1 : (lit ? 1.28 : 0.86), duration: 0.12)
-        SpringKeyframe(1, duration: 0.42, spring: .bouncy(duration: 0.42, extraBounce: 0.2))
-      }
-    }
+    content.piliPop(
+      trigger: pulse, peak: reduce ? 1 : (lit ? 1.28 : 0.86),
+      settle: .liBouncy(0.42, extraBounce: 0.2))
   }
 }
 

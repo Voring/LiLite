@@ -38,7 +38,7 @@ struct LiveDirectory: View {
             }
             .padding(.leading, 14).padding(.trailing, 5).frame(height: 42)
             .piliGlass(in: Capsule())
-            .animation(.snappy(duration: 0.2), value: Int64(room) ?? 0 > 0)
+            .animation(.liSnappy(0.2), value: Int64(room) ?? 0 > 0)
             NavigationLink { DeferredPage { LiveSearchView() } } label: {
               Image(systemName: "magnifyingglass").font(.body.weight(.medium))
                 .frame(width: 42, height: 42).contentShape(Circle())
@@ -208,7 +208,7 @@ struct LivePlayer: View {
   @Environment(\.colorScheme) private var colorScheme
   @State private var expandedChat = false
   /// The season an official match room carries, for its 赛程 · 回放 · 选手评分 tabs.
-  @State private var matchStore: LiveMatchStore?
+  @StateObject private var matchStore: LiveMatchStore? = nil
   /// 0 is 互动; the match tabs follow.
   @State private var roomTab = 0
   /// The match tab under the picture in the wide layout (赛程 first).
@@ -216,7 +216,7 @@ struct LivePlayer: View {
   /// Whether the fullscreen player shows its controls (the room's row follows them).
   /// Whether the player shows its controls. A class read only by `LiveChromeFade`: the controls
   /// come and go every few seconds and must not re-render the whole room (chat list included).
-  @State private var chrome = PlayerChromeVisibility()
+  @StateObject private var chrome = PlayerChromeVisibility()
   @Environment(\.dismiss) private var dismiss
   @State private var panelToken = UUID()
   @State private var showFacts = false
@@ -745,8 +745,8 @@ struct LivePlayer: View {
       panelLayer(w: w, h: h + bottomInset, picture: CGSize(width: picture.width + (wide ? gap : 0), height: picture.height + (wide ? 0 : gap)),
         wide: wide, portraitStream: portraitStream)
     }
-    .animation(.snappy(duration: 0.3), value: roomPanel)
-    .animation(.snappy(duration: 0.25), value: keyboardChat)
+    .animation(.liSnappy(0.3), value: roomPanel)
+    .animation(.liSnappy(0.25), value: keyboardChat)
     .frame(width: w, height: h)
     .onPreferenceChange(PlayerControlsVisibleKey.self) { [chrome] shown in
       if chrome.shown != shown { chrome.shown = shown }
@@ -921,7 +921,7 @@ struct LivePlayer: View {
 /// Shows the room's rows over the picture only while the player shows its controls. Its own view,
 /// so only it re-renders when they toggle.
 private struct LiveChromeFade: ViewModifier {
-  let chrome: PlayerChromeVisibility
+  @ObservedObject var chrome: PlayerChromeVisibility
   func body(content: Content) -> some View {
     let shown = chrome.shown
     content

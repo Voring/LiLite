@@ -1,15 +1,14 @@
-import Observation
 import SwiftUI
 
 /// Header collapse for pages whose content scrolls in its own list (the original client's
 /// NestedScrollView headers): scrolling the content down folds the header away, pulling down at
 /// the top brings it back. Only `CollapsibleHeader` observes the state, so scrolling never
 /// re-renders the page itself.
-@MainActor @Observable final class ScrollCollapse {
-  private(set) var collapsed = false
-  @ObservationIgnored private var travel: CGFloat = 0
-  @ObservationIgnored var enabled = true
-  @ObservationIgnored private var changedAt: TimeInterval = 0
+@MainActor final class ScrollCollapse: ObservableObject {
+  @Published private(set) var collapsed = false
+  private var travel: CGFloat = 0
+  var enabled = true
+  private var changedAt: TimeInterval = 0
   /// Content offset of the page's list moved from `old` to `new` (0 = at the top).
   func scrolled(from old: CGFloat, to new: CGFloat) {
     // Folding resizes the list, and short content then clamps back to the top; ignore the
@@ -28,7 +27,7 @@ import SwiftUI
   private func set(_ value: Bool) {
     guard collapsed != value else { return }
     changedAt = ProcessInfo.processInfo.systemUptime
-    withAnimation(.smooth(duration: 0.34)) { collapsed = value }
+    withAnimation(.liSmooth(0.34)) { collapsed = value }
   }
 }
 
@@ -98,7 +97,7 @@ private struct ReportsScrollCollapse: ViewModifier {
 
 /// Folds its content upwards (clipped from the top) while `state` is collapsed.
 struct CollapsibleHeader<Content: View>: View {
-  let state: ScrollCollapse
+  @ObservedObject var state: ScrollCollapse
   @ViewBuilder let content: () -> Content
   @State private var height: CGFloat = 0
   var body: some View {
@@ -115,7 +114,7 @@ struct CollapsibleHeader<Content: View>: View {
 
 /// Inline title that appears once the header holding the real name has folded away.
 struct CollapsedTitle: View {
-  let state: ScrollCollapse
+  @ObservedObject var state: ScrollCollapse
   let title: String
   var body: some View {
     Button { state.expand() } label: {
@@ -123,7 +122,7 @@ struct CollapsedTitle: View {
     }
     .buttonStyle(.plain)
     .opacity(state.collapsed ? 1 : 0)
-    .animation(.smooth(duration: 0.25), value: state.collapsed)
+    .animation(.liSmooth(0.25), value: state.collapsed)
     .accessibilityHidden(!state.collapsed)
   }
 }

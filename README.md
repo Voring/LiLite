@@ -7,7 +7,7 @@
 [官网](https://www.liuliu.life) · [TestFlight 公测](https://testflight.apple.com/join/5X64cbk5) · [Mac 版](https://github.com/liuliuya2333/LiLite-Mac) · [常见问题](#常见问题)
 
 <p align="center">
-  <img alt="iOS 17+" src="https://img.shields.io/badge/iOS-17%2B-3F8DF5?style=flat-square&logo=apple&logoColor=white">
+  <img alt="iOS 16.4+" src="https://img.shields.io/badge/iOS-16.4%2B-3F8DF5?style=flat-square&logo=apple&logoColor=white">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-3F8DF5?style=flat-square&logo=apple&logoColor=white">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-14C8F5?style=flat-square">
@@ -18,7 +18,7 @@
 
 ## 简介
 
-轻哩是给 **iPhone、iPad 和 Mac** 用的 B 站第三方客户端，以 SwiftUI 和 UIKit 编写。支持 iOS / iPadOS 17+，Mac 版支持 macOS 14+
+轻哩是给 **iPhone、iPad 和 Mac** 用的 B 站第三方客户端，以 SwiftUI 和 UIKit 编写。支持 iOS / iPadOS 16.4+，Mac 版支持 macOS 14+
 
 ## 功能
 
@@ -54,7 +54,7 @@
 
 在 iPhone 或 iPad 上[加入轻哩 TestFlight 公共测试](https://testflight.apple.com/join/5X64cbk5)，按页面提示安装。以后的更新也在 TestFlight 里获取。
 
-- 支持 iOS 17+。
+- 支持 iOS 16.4+。
 
 ### Mac
 

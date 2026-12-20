@@ -49,7 +49,7 @@ struct SettingsAccountActions: View {
         Section {
           ForEach(accounts.state.accounts) { a in
             Button {
-              withAnimation(.snappy(duration: 0.2)) {
+              withAnimation(.liSnappy(0.2)) {
                 if selection.contains(a.id) { selection.remove(a.id) } else { selection.insert(a.id) }
               }
             } label: {
@@ -106,7 +106,7 @@ struct SettingsAccountActions: View {
       if current { checkmark }
     }
     .contentShape(Rectangle())
-    .animation(.snappy(duration: 0.2), value: current)
+    .animation(.liSnappy(0.2), value: current)
   }
   @MainActor private func apply(_ entries: [Identity], revoke: Bool) async {
     guard let finished = try? SleepExitFence.shared.enter() else { return }; defer { finished() }

@@ -35,7 +35,7 @@ struct SongLyric: View {
               .foregroundStyle(on ? Color.primary : Color.secondary)
               .multilineTextAlignment(.center)
               .scaleEffect(on ? 1.04 : 1)
-              .animation(.snappy(duration: 0.25), value: on)
+              .animation(.liSnappy(0.25), value: on)
               .id(l.id)
             }
           }

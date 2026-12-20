@@ -95,7 +95,7 @@ struct FlowChoices<Item: Hashable>: View {
         let on = item == selection
         Button {
           TouchFeedback.light()
-          withAnimation(.snappy(duration: 0.2)) { selection = item }
+          withAnimation(.liSnappy(0.2)) { selection = item }
         } label: {
           Text(title(item)).font(.footnote.weight(on ? .semibold : .regular))
             .foregroundStyle(on ? Color.accentColor : Color.primary)

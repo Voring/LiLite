@@ -43,7 +43,7 @@ private struct QuickRelationButton: View {
       else { relationButton.piliGlassButton(prominent: true) }
     }.controlSize(.regular).disabled(busy)
       // 关注 ⇄ 已关注 cross-fades between the pink and the plain button instead of cutting.
-      .animation(.snappy(duration: 0.25), value: followed)
+      .animation(.liSnappy(0.25), value: followed)
       .task {
         if keyboard==nil && !knownFollowing { await reload(reportErrors:false) }
       }
@@ -96,7 +96,7 @@ private struct QuickRelationButton: View {
       .background(quiet ? OfficialIntro.ga2 : Color.accentColor,
         in: RoundedRectangle(cornerRadius: OfficialIntro.d(12), style: .continuous))
       .contentShape(Rectangle())
-      .animation(.snappy(duration: 0.25), value: followed)
+      .animation(.liSnappy(0.25), value: followed)
     }
     .buttonStyle(ActionPressStyle())
   }
@@ -111,7 +111,7 @@ private struct QuickRelationButton: View {
         .background(quiet ? OfficialIntro.ga2 : Color.accentColor, in: Capsule())
         .contentShape(Rectangle())
         .contentTransition(.symbolEffect(.replace))
-        .animation(.snappy(duration: 0.25), value: quiet)
+        .animation(.liSnappy(0.25), value: quiet)
     }
     .buttonStyle(ActionPressStyle())
     .accessibilityLabel(followed ? "已关注" : "关注")
@@ -122,7 +122,7 @@ private struct QuickRelationButton: View {
     } label: {
       Text(relation?.attribute == 128 ? "移出黑名单" : followed ? "已关注" : "关注")
         .font(.subheadline.weight(.semibold)).padding(.horizontal, 4)
-        .contentTransition(.opacity).animation(.snappy(duration: 0.25), value: followed)
+        .contentTransition(.opacity).animation(.liSnappy(0.25), value: followed)
     }
   }
   private func current() async throws -> CreatorRelation {

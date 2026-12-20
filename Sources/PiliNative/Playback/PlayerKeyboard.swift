@@ -60,7 +60,7 @@ struct PlayerKeyboard: ViewModifier {
       canPlay: toggle != nil || player.playbackItem != nil, locked: locked)
   }
   private static var milliseconds: Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
-  private static func key(_ press: KeyPress) -> PlayerKey? {
+  private static func key(_ press: PiliKeyPress) -> PlayerKey? {
     let v = press.key
     if v == .return { return .enter }
     if v == .space { return .space }
@@ -90,7 +90,7 @@ struct PlayerKeyboard: ViewModifier {
     default: return nil
     }
   }
-  private func keypress(_ press: KeyPress) -> KeyPress.Result {
+  private func keypress(_ press: PiliKeyPress) -> PiliKeyPressResult {
     guard canReceive, press.modifiers.intersection([.command, .control, .option]).isEmpty else {
       cancelHolds()
       return .ignored
@@ -332,9 +332,9 @@ struct PlayerKeyboard: ViewModifier {
     }
   }
   func body(content: Content) -> some View {
-    content.background(PlayerKeyFocusMarker(owner: fence).allowsHitTesting(false)).focusable(
+    content.background(PlayerKeyFocusMarker(owner: fence).allowsHitTesting(false)).piliFocusable(
       enabled && foreground
-    ).focused($focused).focusEffectDisabled()
+    ).focused($focused).piliFocusEffectDisabled()
       .onKeyPress(phases: [.down, .up, .repeat], action: keypress)
       .overlay(alignment: .bottom) {
         if let feedback {

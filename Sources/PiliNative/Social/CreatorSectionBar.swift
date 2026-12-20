@@ -3,7 +3,7 @@ import SwiftUI
 struct CreatorSectionBar: View {
   let tabs: [CreatorSpaceRecord.Tab]
   let selected: String
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let select: (String) -> Void
   @State private var frames: [String: CGRect] = [:]
 

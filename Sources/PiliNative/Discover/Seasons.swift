@@ -325,7 +325,7 @@ struct EpisodePlayer: View {
     HStack(spacing: 0) {
       Button {
         guard accounts.state.active != nil, episode.cid > 0 else { return }
-        withAnimation(.snappy(duration: 0.25)) { composeBullet = true }
+        withAnimation(.liSnappy(0.25)) { composeBullet = true }
       } label: {
         // Shortened rather than cut off when a narrow column leaves it little room.
         ViewThatFits(in: .horizontal) {
@@ -380,7 +380,7 @@ struct EpisodePlayer: View {
         BulletQuickBar(
           cid: episode.cid, bvid: episode.bvid, uid: uid, time: { model.seconds },
           posted: { model.didPost($0, cid: episode.cid) },
-          close: { withAnimation(.snappy(duration: 0.25)) { composeBullet = false } },
+          close: { withAnimation(.liSnappy(0.25)) { composeBullet = false } },
           draft: $bulletDraft)
         .transition(.move(edge: .bottom).combined(with: .opacity))
       }

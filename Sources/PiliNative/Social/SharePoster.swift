@@ -122,7 +122,7 @@ struct SharePoster: View {
     .background(Color(uiColor: .secondarySystemBackground))
     .navigationTitle("分享卡片").navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
+      ToolbarItem(placement: .navigationBarTrailing) {
         Menu {
           if cover != nil { Toggle("显示封面", isOn: $showCover) }
           Toggle("显示二维码和页脚", isOn: $showBottom)

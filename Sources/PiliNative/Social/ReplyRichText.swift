@@ -111,7 +111,7 @@ struct ReplyRichText: View {
       .overlay(alignment: .bottomTrailing) {
         if expandable && collapsed && overflow {
           Button {
-            withAnimation(.snappy(duration: 0.25)) { expanded = true }
+            withAnimation(.liSnappy(0.25)) { expanded = true }
           } label: {
             HStack(spacing: 0) {
               Text("… ").foregroundStyle(.primary)
@@ -128,7 +128,7 @@ struct ReplyRichText: View {
         }
       }
       if expandable && maxLines > 0 && expanded {
-        Button("收起") { withAnimation(.snappy(duration: 0.25)) { expanded = false } }
+        Button("收起") { withAnimation(.liSnappy(0.25)) { expanded = false } }
           .buttonStyle(.plain).foregroundStyle(.tint)
           .font(Font(UIFont.preferredFont(forTextStyle: .footnote)))
       }

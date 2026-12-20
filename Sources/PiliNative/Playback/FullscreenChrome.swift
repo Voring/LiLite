@@ -318,7 +318,7 @@ private struct RoutePickerTarget: UIViewRepresentable {
     guard timer == nil else { return }
     last = nil
     sample()
-    let t = Timer(timeInterval: 1, repeats: true) { _ in MainActor.assumeIsolated { NetworkRateMeter.shared.sample() } }
+    let t = Timer(timeInterval: 1, repeats: true) { _ in piliAssumeMainActor { NetworkRateMeter.shared.sample() } }
     RunLoop.main.add(t, forMode: .common)
     timer = t
   }

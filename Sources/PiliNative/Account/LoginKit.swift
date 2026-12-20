@@ -10,7 +10,7 @@ struct LoginTabStrip<Tab: Hashable>: View {
       ForEach(tabs, id: \.tab) { item in
         let on = item.tab == selection
         Button {
-          withAnimation(.snappy(duration: 0.25)) { selection = item.tab }
+          withAnimation(.liSnappy(0.25)) { selection = item.tab }
         } label: {
           VStack(spacing: 4) {
             Image(systemName: item.symbol).font(.system(size: 19, weight: .medium)).frame(height: 24)

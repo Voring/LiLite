@@ -500,7 +500,7 @@ final class PlayerModel: ObservableObject {
     clock = engine.addPeriodicTimeObserver(
       forInterval: CMTime(seconds: 1.0 / 15, preferredTimescale: 600), queue: .main
     ) { [weak self] _ in
-      MainActor.assumeIsolated {
+      piliAssumeMainActor {
         guard let self, self.generation == gen, self.ready, self.pendingSeek == nil else { return }
         // A callback queued before a seek can arrive after its completion.
         let t = self.engine.currentTime()

@@ -16,10 +16,10 @@ struct NativePager<Page: View>: View {
   }
 }
 
-@MainActor @Observable final class NativePageMotion {
-  var position: CGFloat?
-  var interactive = false
-  @ObservationIgnored weak var pager: NativePagingController?
+@MainActor final class NativePageMotion: ObservableObject {
+  @Published var position: CGFloat?
+  @Published var interactive = false
+  weak var pager: NativePagingController?
 }
 
 private struct NativePagerHost<Page: View>: UIViewControllerRepresentable {

@@ -48,7 +48,7 @@ private struct TabBounds: PreferenceKey {
 struct PlaybackTabBar<Accessory: View>: View {
   let items: [PlaybackTab]
   let selected: Int
-  let motion: NativePageMotion
+  @ObservedObject var motion: NativePageMotion
   let select: (Int) -> Void
   @ViewBuilder let accessory: () -> Accessory
   @Environment(\.accessibilityReduceMotion) private var reduced
@@ -128,12 +128,12 @@ struct PlaybackPanels<Surface: View, Info: View, Replies: View>: View {
   @AppStorage("layout.verticalMedia") private var enlarge = false
   @AppStorage("player.edgeToEdge") private var edgeToEdge = false
   @State private var wantsList = false
-  @State private var pageMotion = NativePageMotion()
+  @StateObject private var pageMotion = NativePageMotion()
   @Environment(\.inlinePlayerCovered) private var inlinePlayerCovered
   @State private var playback = PanelPlaybackState()
   @State private var replyLink: SharedLink?
   @State private var gallery: GalleryRailRequest?
-  @State private var fold = PanelFold()
+  @StateObject private var fold = PanelFold()
   @State private var actionToken = UUID()
   /// Comment threads opened from the comments, shown as panels under the player.
   @State private var replyPanels: [ReplyPanelItem] = []
@@ -142,7 +142,7 @@ struct PlaybackPanels<Surface: View, Info: View, Replies: View>: View {
   /// Mirrors the player's controls, so our back / home buttons hide and show with them. A class
   /// read only by `PlayerPageHeaderButtons`: the controls toggle every few seconds and must not
   /// re-render this whole page each time.
-  @State private var chrome = PlayerChromeVisibility()
+  @StateObject private var chrome = PlayerChromeVisibility()
   /// The page's size and insets, kept while fullscreen covers it; `measured` follows the last
   /// laid-out ones without re-rendering the page.
   @State private var frozen: PageFrame?
@@ -499,14 +499,14 @@ private struct PageFrame: Equatable {
 }
 
 /// Whether the player's controls are up, for the page's back / home buttons.
-@Observable final class PlayerChromeVisibility {
-  var shown = true
+final class PlayerChromeVisibility: ObservableObject {
+  @Published var shown = true
 }
 
 /// Back over the player's corner, fading with the player's controls. Its own view, so only it
 /// re-renders when they toggle.
 private struct PlayerPageHeaderButtons: View {
-  let chrome: PlayerChromeVisibility
+  @ObservedObject var chrome: PlayerChromeVisibility
   @Environment(\.dismiss) private var dismiss
   var body: some View {
     let shown = chrome.shown
@@ -569,21 +569,22 @@ private struct ActivePlaybackPanel<Content: View>: View {
   }
 }
 
-/// Scroll offset of the visible detail panel; only the folding views observe it.
-@MainActor @Observable final class PanelFold {
-  @ObservationIgnored fileprivate lazy var scrollAction: @MainActor (CGFloat, CGFloat) -> Void = { [weak self] in
+/// Scroll offset of the visible detail panel; only the folding views observe it（16.4 上用 `@Published`，
+/// 观察者仍限于这几个折叠视图）。
+@MainActor final class PanelFold: ObservableObject {
+  fileprivate lazy var scrollAction: @MainActor (CGFloat, CGFloat) -> Void = { [weak self] in
     self?.scrolled(from: $0, to: $1)
   }
-  var offset: CGFloat = 0 {
+  @Published var offset: CGFloat = 0 {
     didSet {
       let f = offset > limit * 0.6
       if f != folded { folded = f }
     }
   }
   /// Changes only when crossing the threshold, so the page re-renders rarely while scrolling.
-  private(set) var folded = false
+  @Published private(set) var folded = false
   /// How far the player can fold away (its height minus the bar it leaves behind).
-  var limit: CGFloat = 1
+  @Published var limit: CGFloat = 1
   static let bar: CGFloat = 44
   func scrolled(from old: CGFloat, to new: CGFloat) {
     let next = min(limit, max(0, new), offset + max(0, new - old))
@@ -597,7 +598,7 @@ private struct ActivePlaybackPanel<Content: View>: View {
 /// While paused the player folds away with the list, leaving the original client's toolbar:
 /// a surface-coloured bar with "继续播放" that fades in as the player leaves.
 struct FoldingHeader<Content: View>: View {
-  let fold: PanelFold
+  @ObservedObject var fold: PanelFold
   /// Folding follows the list only while paused.
   let active: Bool
   let content: Content
@@ -609,13 +610,13 @@ struct FoldingHeader<Content: View>: View {
   var body: some View {
     content
       .offset(y: -fold.progress(active) * fold.limit)
-      .animation(.smooth(duration: 0.32), value: active)
+      .animation(.liSmooth(0.32), value: active)
   }
 }
 
 /// The bar left at the bottom of the folded player.
 struct FoldBar: View {
-  let fold: PanelFold
+  @ObservedObject var fold: PanelFold
   let active: Bool
   let played: Bool
   var back: (() -> Void)? = nil
@@ -628,7 +629,7 @@ struct FoldBar: View {
         // Explicit: the player chrome tints its subtree white.
         .foregroundStyle(Color.accentColor)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(.rect)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     // The original's folded bar keeps back on the left.
@@ -636,7 +637,7 @@ struct FoldBar: View {
       if let back {
         Button(action: back) {
           Image(systemName: "chevron.left").font(.system(size: 19, weight: .medium))
-            .foregroundStyle(.primary).frame(width: 44, height: 44).contentShape(.rect)
+            .foregroundStyle(.primary).frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain).accessibilityLabel("返回").padding(.leading, 4)
       }
@@ -645,19 +646,19 @@ struct FoldBar: View {
     .background(Color(uiColor: .systemBackground))
     .opacity(p)
     .allowsHitTesting(p > 0.6)
-    .animation(.smooth(duration: 0.32), value: active)
+    .animation(.liSmooth(0.32), value: active)
   }
 }
 
 /// The status bar strip above the player turns the bar's colour as the player folds away.
 struct FoldStatusFill: View {
-  let fold: PanelFold
+  @ObservedObject var fold: PanelFold
   let active: Bool
   var body: some View {
     ZStack {
       Color.black
       Color(uiColor: .systemBackground).opacity(fold.progress(active))
     }
-    .animation(.smooth(duration: 0.32), value: active)
+    .animation(.liSmooth(0.32), value: active)
   }
 }

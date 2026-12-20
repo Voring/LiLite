@@ -58,7 +58,7 @@ struct BulletQuickBar: View {
           .foregroundStyle(.white).frame(width: 38, height: 38)
           .background(canSend ? Color.accentColor : Color.secondary.opacity(0.4), in: Circle())
         }.buttonStyle(.plain).disabled(!canSend).accessibilityLabel("发送弹幕")
-          .animation(.snappy(duration: 0.2), value: canSend)
+          .animation(.liSnappy(0.2), value: canSend)
       }
       .padding(.horizontal, 12)
       if styling {
@@ -70,7 +70,7 @@ struct BulletQuickBar: View {
     .padding(.top, 8).padding(.bottom, 8)
     .background(.bar)
     .overlay(alignment: .top) { Divider() }
-    .animation(.snappy(duration: 0.25), value: styling)
+    .animation(.liSnappy(0.25), value: styling)
     .onAppear { focused = true }
     .onChange(of: focused) { _, now in
       if now { styling = false }

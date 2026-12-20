@@ -1,11 +1,10 @@
-import Observation
 import SwiftUI
 
 /// The sheets, dialogs and alerts behind a video card's long-press menu. One host per
 /// navigation stack presents them for every card on its pages: each card used to carry three
 /// sheets, a dialog, two alerts and eight states of its own, which made long feeds expensive
 /// to scroll and to switch to.
-@MainActor @Observable final class ArchiveCoverHost {
+@MainActor final class ArchiveCoverHost: ObservableObject {
   enum Sheet: Identifiable {
     case cover(URL), creator(Int64, String), summary(Video, Int64)
     var id: String {
@@ -25,11 +24,11 @@ import SwiftUI
     let video: Video, aid: Int64, owner: String
     let remove: ((DiscoveryCardRemoval) -> Void)?
   }
-  var sheet: Sheet?
-  var block: Block?
-  var undo: Dislike?
-  var result: String?
-  @ObservationIgnored private var saving = false
+  @Published var sheet: Sheet?
+  @Published var block: Block?
+  @Published var undo: Dislike?
+  @Published var result: String?
+  private var saving = false
 
   func run(_ text: String, _ work: @escaping @MainActor () async throws -> Void) {
     guard !saving else { return }
@@ -73,16 +72,15 @@ extension EnvironmentValues {
 /// Presents what card menus below it request. Attach outside a navigation stack, so the
 /// presentations work whichever page of the stack is showing.
 struct ArchiveCoverPresenter: ViewModifier {
-  @State private var host = ArchiveCoverHost()
+  @StateObject private var host = ArchiveCoverHost()
   func body(content: Content) -> some View {
     content.environment(\.archiveCoverHost, host).modifier(ArchiveCoverPresentations(host: host))
   }
 }
 private struct ArchiveCoverPresentations: ViewModifier {
-  let host: ArchiveCoverHost
+  @ObservedObject var host: ArchiveCoverHost
   @EnvironmentObject private var accounts: AccountContext
   func body(content: Content) -> some View {
-    @Bindable var host = host
     content
       .piliSheet(item: $host.sheet) { sheet in
         PiliNavigationStack {
@@ -197,7 +195,7 @@ private struct ArchiveCoverItems<Extra: View>: View {
 /// Cards outside any navigation stack (the fullscreen player's drawer) keep their own host.
 private struct ArchiveCoverLocalHost<Extra: View>: ViewModifier {
   let video: Video, extra: Extra
-  @State private var host = ArchiveCoverHost()
+  @StateObject private var host = ArchiveCoverHost()
   func body(content: Content) -> some View {
     content.contextMenu { ArchiveCoverItems(video: video, host: host, extra: extra) }
       .modifier(ArchiveCoverPresentations(host: host))
@@ -209,7 +207,7 @@ struct ArchiveCoverMoreButton<Label: View>: View {
   let video: Video
   @ViewBuilder let label: () -> Label
   @Environment(\.archiveCoverHost) private var host
-  @State private var local = ArchiveCoverHost()
+  @StateObject private var local = ArchiveCoverHost()
   var body: some View {
     if let host {
       Menu { ArchiveCoverItems(video: video, host: host, extra: EmptyView()) } label: { label() }

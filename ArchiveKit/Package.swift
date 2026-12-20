@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-  name: "PiliArchive", platforms: [.iOS(.v17), .macOS(.v13)],
+  name: "PiliArchive", platforms: [.iOS("16.4"), .macOS(.v13)],
   products: [.library(name: "PiliArchive", targets: ["PiliArchive"])],
   dependencies: [
     .package(

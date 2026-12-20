@@ -382,7 +382,7 @@ struct SearchView: View {
               let current = domain == d
               Button {
                 TouchFeedback.light()
-                withAnimation(.snappy(duration: 0.25)) { domain = d }
+                withAnimation(.liSnappy(0.25)) { domain = d }
               } label: {
                 HStack(spacing: 4) {
                   Text(d.rawValue)
@@ -402,7 +402,7 @@ struct SearchView: View {
             }
           }.padding(.horizontal, 16)
         }
-          .onChange(of: domain, initial: true) { _, d in withAnimation(.snappy) { proxy.scrollTo(d, anchor: .center) } }
+          .onChange(of: domain, initial: true) { _, d in withAnimation(.liSnappy) { proxy.scrollTo(d, anchor: .center) } }
       }
       if [.mixed, .creator, .article].contains(domain) {
         Button {

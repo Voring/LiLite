@@ -272,7 +272,7 @@ struct PlayerPreferencePanel: View {
         }
       }.settingAnchor("PlayerPreferencePanel/键盘与鼠标")
     }
-    .animation(.snappy(duration: 0.25), value: [expandIntro, quickFav, quick, double, screenSwipe, keyboard])
+    .animation(.liSnappy(0.25), value: [expandIntro, quickFav, quick, double, screenSwipe, keyboard])
     .navigationTitle("详情与播放控制")
   }
 }

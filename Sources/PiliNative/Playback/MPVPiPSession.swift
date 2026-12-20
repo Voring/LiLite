@@ -59,7 +59,7 @@ import UIKit
     }
     NotificationCenter.default.addObserver(self, selector: #selector(startRequested(_:)), name: .piliStartPictureInPicture, object: player)
     let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
-      MainActor.assumeIsolated { self?.update() }
+      piliAssumeMainActor { self?.update() }
     }
     clock = timer
     RunLoop.main.add(timer, forMode: .common)

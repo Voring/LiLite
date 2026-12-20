@@ -8,15 +8,15 @@ import UIKit
 /// `large` mirrors the original client's `isTablet` (shortest side ≥ 600). It is stored apart from
 /// `size` so views that only ask "is this a large screen" re-render when that answer flips, not on
 /// every pixel of a window resize.
-@MainActor @Observable final class WindowCanvas {
+@MainActor final class WindowCanvas: ObservableObject {
   static let shared = WindowCanvas()
-  private(set) var size: CGSize
-  private(set) var large: Bool
+  @Published private(set) var size: CGSize
+  @Published private(set) var large: Bool
   /// Wider than tall; stored apart for the same reason as `large`.
-  private(set) var landscape: Bool
+  @Published private(set) var landscape: Bool
   /// The fold's division in window coordinates while the device stands partly folded (see
   /// `DeviceFold`). Read by UIKit code (一镜到底's landing), so no view observes it.
-  @ObservationIgnored private(set) var fold: CGRect?
+  private(set) var fold: CGRect?
   func updateFold(_ next: CGRect?) { if next != fold { fold = next } }
   private init() {
     let initial = WindowCanvas.keyWindowSize ?? CGSize(width: 390, height: 844)

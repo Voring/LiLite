@@ -167,7 +167,7 @@ private struct TopicTimeline: View {
       }.piliRefreshable { await refresh() }
     }.navigationTitle(name).navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
           ShareLink(item: TopicAddress.share(topic.id), subject: Text(name), message: Text(name)) {
             Image(systemName: "square.and.arrow.up").accessibilityLabel("分享话题")
           }

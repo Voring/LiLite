@@ -15,7 +15,7 @@ struct LiveEmotePicker: View {
         ScrollView(.horizontal) {
           HStack(spacing:6) { ForEach(groups.indices,id:\.self){i in
             let p=groups[i]
-            Button {withAnimation(.snappy(duration:0.2)){index=i}} label:{
+            Button {withAnimation(.liSnappy(0.2)){index=i}} label:{
               HStack(spacing:6) {
                 if let url=p.current_cover.flatMap(GalleryPicture.source){
                   RemoteArtwork(url:url){$0.resizable().scaledToFit()} placeholder:{Color.clear}.frame(width:24,height:24)

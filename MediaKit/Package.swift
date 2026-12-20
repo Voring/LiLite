@@ -11,7 +11,7 @@ let vendor = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendi
   "Vendor")
 let vendorHeaders: [CSetting] = [.unsafeFlags(["-I" + vendor.appendingPathComponent("include").path])]
 let package = Package(
-  name: "PiliMedia", platforms: [.iOS(.v17)],
+  name: "PiliMedia", platforms: [.iOS("16.4")],
   products: [
     .library(name: "CLiveRemux", targets: ["CLiveRemux"]),
     .library(name: "CMPV", targets: ["CMPV"])

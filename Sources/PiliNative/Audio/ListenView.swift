@@ -78,7 +78,7 @@ struct ListenView: View {
         }
         .navigationTitle("播放列表").navigationBarTitleDisplayMode(.inline)
         .toolbar {
-          if local { ToolbarItem(placement: .topBarLeading) { EditButton() } }
+          if local { ToolbarItem(placement: .navigationBarLeading) { EditButton() } }
           ToolbarItem(placement: .confirmationAction) { Button("完成") { showQueue = false } }
         }
       }

@@ -18,7 +18,7 @@ struct ChipBar<Item: Hashable>: View {
               if current {
                 reselect?()
               } else {
-                withAnimation(.snappy(duration: 0.25)) { selection = item }
+                withAnimation(.liSnappy(0.25)) { selection = item }
               }
             } label: {
               Text(title(item))
@@ -40,7 +40,7 @@ struct ChipBar<Item: Hashable>: View {
       }
       .scrollClipDisabled()
       .onChange(of: selection, initial: true) { _, value in
-        withAnimation(.snappy) { proxy.scrollTo(value, anchor: .center) }
+        withAnimation(.liSnappy) { proxy.scrollTo(value, anchor: .center) }
       }
     }
   }
@@ -58,7 +58,7 @@ struct FilterChips<Item: Hashable>: View {
           let current = item == selection
           Button {
             TouchFeedback.light()
-            withAnimation(.snappy(duration: 0.2)) { selection = item }
+            withAnimation(.liSnappy(0.2)) { selection = item }
           } label: {
             Text(title(item)).font(.footnote.weight(current ? .semibold : .regular))
               .foregroundStyle(current ? Color.accentColor : Color.secondary)

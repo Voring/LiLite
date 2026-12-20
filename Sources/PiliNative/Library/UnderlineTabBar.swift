@@ -33,7 +33,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
             .overlay(alignment: .bottomLeading) { follower }
           }
           .onChange(of: selection) { _, value in
-            withAnimation(.snappy(duration: 0.25)) { proxy.scrollTo(value, anchor: .center) }
+            withAnimation(.liSnappy(0.25)) { proxy.scrollTo(value, anchor: .center) }
           }
         }
       }
@@ -57,7 +57,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
         reselect?()
       } else {
         TouchFeedback.light()
-        withAnimation(.snappy(duration: 0.25)) { selection = item }
+        withAnimation(.liSnappy(0.25)) { selection = item }
       }
     } label: {
       VStack(spacing: 5) {
@@ -89,7 +89,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
 private struct FollowingUnderline<Item: Hashable>: View {
   let items: [Item]
   let centers: [Item: CGFloat]
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   var body: some View {
     let p = min(max(0, motion.progress), CGFloat(max(0, items.count - 1)))
     let i = Int(p.rounded(.down))

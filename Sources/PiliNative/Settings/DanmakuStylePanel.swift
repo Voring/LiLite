@@ -34,7 +34,7 @@ struct DanmakuStylePanel: View {
     }
     .frame(height: 140)
     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-    .animation(.snappy(duration: 0.2), value: [normal, opacity, s.stroke, s.lineHeight, Double(s.fontWeight)])
+    .animation(.liSnappy(0.2), value: [normal, opacity, s.stroke, s.lineHeight, Double(s.fontWeight)])
     .accessibilityHidden(true)
   }
   var body: some View {

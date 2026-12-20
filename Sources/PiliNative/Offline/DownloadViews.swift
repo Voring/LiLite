@@ -324,7 +324,7 @@ struct OfflinePlayer: View {
         })
         observer = p.addPeriodicTimeObserver(
           forInterval: CMTime(value: 1, timescale: 10), queue: .main
-        ) { t in MainActor.assumeIsolated {
+        ) { t in piliAssumeMainActor {
             if t.seconds.isFinite && t.seconds >= 0 && t.seconds < Double(Int32.max) {
             seconds = t.seconds
             if p.rate > 0,
@@ -458,7 +458,7 @@ struct CacheSelection: View {
     }
     .navigationTitle("缓存视频").navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) {
+      ToolbarItem(placement: .navigationBarTrailing) {
         Menu {
           Toggle("同时缓存字幕和弹幕", isOn: $extras)
           if let collection, let owner {

@@ -130,7 +130,7 @@ struct VersionPanel: View {
         Link("查看全部变更", destination: UpstreamRelease.project.appendingPathComponent("commits/main"))
       }
     }
-    .animation(.snappy(duration: 0.25), value: updates.checking)
+    .animation(.liSnappy(0.25), value: updates.checking)
     .navigationTitle("版本与更新")
   }
 }

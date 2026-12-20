@@ -94,10 +94,10 @@ struct BulletLayerSurface: UIViewRepresentable {
       if player.engineKind == .mpv { stateWatch = player.statePublisher.sink { [weak self] _ in self?.syncClock() } }
       syncClock()
       timer = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 4), queue: .main) { [weak self] _ in
-        MainActor.assumeIsolated { self?.refresh() }
+        piliAssumeMainActor { self?.refresh() }
       }
       jump = NotificationCenter.default.addObserver(forName: player.engineKind == .mpv ? .piliEngineTimeJumped : .AVPlayerItemTimeJumped, object: item, queue: .main) {
-        [weak self] _ in MainActor.assumeIsolated { self?.lastNow = -.infinity; self?.refresh() }
+        [weak self] _ in piliAssumeMainActor { self?.lastNow = -.infinity; self?.refresh() }
       }
       refresh()
     }

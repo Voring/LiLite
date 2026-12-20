@@ -72,6 +72,13 @@ struct ProfileShelf: View {
   private var loading: Bool { model.loading }
   private var issue: String? { model.issue }
   private var identity: String { "\(field.rawValue):\(uid)" }
+  @State private var shelfWidth: CGFloat = 0
+  /// 手机上一行三张，更宽的行放同样大小的更多张（原来是 `containerRelativeFrame`，iOS 17）。
+  private func cardWidth(_ length: CGFloat) -> CGFloat? {
+    guard length > 0 else { return nil }
+    let count = max(3, ((length + 12) / 150).rounded(.down))
+    return max(0, (length - 12 * (count - 1)) / count)
+  }
   var body: some View {
     Section {
       if !rows.isEmpty {
@@ -107,10 +114,7 @@ struct ProfileShelf: View {
                   }
                 }
                 // Three cards fill the row on a phone; wider rows fit more of the same size.
-                .containerRelativeFrame(.horizontal, alignment: .leading) { length, _ in
-                  let count = max(3, ((length + 12) / 150).rounded(.down))
-                  return max(0, (length - 12 * (count - 1)) / count)
-                }
+                .frame(width: cardWidth(shelfWidth), alignment: .leading)
                 .contentShape(Rectangle())
               }.buttonStyle(.plain)
             }
@@ -120,7 +124,9 @@ struct ProfileShelf: View {
               }
             }
           }
-        }.scrollIndicators(.hidden)
+        }
+        .scrollIndicators(.hidden)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shelfWidth = $0 }
       } else if !ready && issue == nil {
         ProgressView()
       }

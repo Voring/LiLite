@@ -92,7 +92,7 @@ private let debugAnimationSpeed = ProcessInfo.processInfo.environment["PILI_ANIM
       UIViewController, UIViewController) -> UIViewControllerAnimatedTransitioning? = { me, nav, operation, from, to in
       // UIKit asks on the main thread.
       nonisolated(unsafe) var ours: UIViewControllerAnimatedTransitioning?
-      MainActor.assumeIsolated { ours = MotionRouting.animator(nav, operation, from, to) }
+      piliAssumeMainActor { ours = MotionRouting.animator(nav, operation, from, to) }
       return ours ?? previous?(me, selector, nav, operation, from, to)
     }
     class_replaceMethod(type, selector, imp_implementationWithBlock(block), encoding)

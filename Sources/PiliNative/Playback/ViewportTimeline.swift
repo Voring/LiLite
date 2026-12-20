@@ -32,7 +32,7 @@ import SwiftUI
     itemWatch = player.itemPublisher.sink { [weak self] _ in self?.sample(immediate: true) }
     stateWatch = player.statePublisher.sink { [weak self] _ in self?.sample() }
     let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
-      MainActor.assumeIsolated { self?.sample() }
+      piliAssumeMainActor { self?.sample() }
     }
     self.timer = timer
     RunLoop.main.add(timer, forMode: .common)

@@ -211,13 +211,13 @@ struct Inbox: View {
     .navigationDestination(isPresented: $fans) { if let fansURL { SitePage(url: fansURL) } }
     .toolbar {
       if let owner {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
           Button { fans = true } label: {
             Image(systemName: "person.badge.plus").accessibilityLabel("新增粉丝")
           }
         }
         if owner.mobileToken == nil {
-          ToolbarItem(placement: .topBarTrailing) {
+          ToolbarItem(placement: .navigationBarTrailing) {
             Menu {
               NavigationLink("移动端授权") { DeferredPage { MobileAuthorization(uid: owner.id) } }
               NavigationLink("通讯录") { DeferredPage { IMContactBook(uid: owner.id) } }
@@ -330,7 +330,7 @@ struct PlainRowLink<Destination: View, Label: View>: View {
       // Cards in grids and feeds: highlight under an iPad / Duo trackpad pointer, and the page
       // grows out of the card (CardZoom).
       CardZoomLink { DeferredPage(destination) } label: { label() }.buttonStyle(.plain)
-        .contentShape(.hoverEffect, .rect(cornerRadius: 12)).hoverEffect(.highlight)
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous)).hoverEffect(.highlight)
     }
   }
 }
@@ -717,7 +717,7 @@ private struct ChatThread: View {
             }.piliTapFeedback()
           }
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
           NavigationLink {
             IMConversationSettings(conversation: conversation, uid: uid, name: name)
           } label: {

@@ -67,7 +67,7 @@ struct ListenMetadata: View {
       {
         Text(desc).font(.subheadline).foregroundStyle(.secondary).lineLimit(expanded ? nil : 3)
           .textSelection(.enabled)
-          .onTapGesture { withAnimation(.snappy) { expanded.toggle() } }
+          .onTapGesture { withAnimation(.liSnappy) { expanded.toggle() } }
       }
       extras
       if let issue { Text(issue).font(.caption).foregroundStyle(.secondary) }

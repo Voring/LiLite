@@ -83,7 +83,7 @@ struct DetailView: View {
   @State private var listenHandoff: UUID?
   @State private var sponsorPanel = false
   /// Whether the intro is open, read by the intro itself (see IntroExpansion).
-  @State private var intro = IntroExpansion()
+  @StateObject private var intro = IntroExpansion()
   private var introExpanded: Bool { intro.open }
   @State private var composeBullet = false
   @State private var bulletSettings = false
@@ -527,7 +527,7 @@ struct DetailView: View {
       Button {
         guard accounts.state.active != nil, cid != nil else { return }
         bulletAt = model.seconds
-        withAnimation(.snappy(duration: 0.25)) { composeBullet = true }
+        withAnimation(.liSnappy(0.25)) { composeBullet = true }
       } label: {
         // Shortened rather than cut off when a narrow column leaves it little room.
         ViewThatFits(in: .horizontal) {
@@ -801,7 +801,7 @@ struct DetailView: View {
           BulletQuickBar(
             cid: cid, bvid: video.bvid, uid: uid, time: { model.seconds },
             posted: { model.didPost($0, cid: cid) },
-            close: { withAnimation(.snappy(duration: 0.25)) { composeBullet = false } },
+            close: { withAnimation(.liSnappy(0.25)) { composeBullet = false } },
             draft: $bulletDraft)
           .transition(.move(edge: .bottom).combined(with: .opacity))
         }

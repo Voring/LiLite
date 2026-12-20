@@ -43,7 +43,7 @@ struct ProfileView: View {
       }.listStyle(.insetGrouped).listSectionSpacing(20)
       .animation(.easeOut(duration: 0.25), value: profile?.mid).piliRefreshable { await refresh() }.piliTabRoot(.mine)
       .navigationTitle("我的").navigationBarTitleDisplayMode(.inline).toolbar {
-        ToolbarItem(placement: .topBarTrailing) { ProfileQuickActions() }
+        ToolbarItem(placement: .navigationBarTrailing) { ProfileQuickActions() }
       }
       .onChange(of: destination) { _, target in
         guard shown != target else { return }

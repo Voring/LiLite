@@ -271,8 +271,8 @@ struct SleepTimerForm: View {
     }
     .navigationTitle("定时关闭").navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      ToolbarItem(placement: .topBarTrailing) { countdown }
-      if panelClose == nil { ToolbarItem(placement: .topBarLeading) { Button("关闭") { dismiss() } } }
+      ToolbarItem(placement: .navigationBarTrailing) { countdown }
+      if panelClose == nil { ToolbarItem(placement: .navigationBarLeading) { Button("关闭") { dismiss() } } }
     }
     .sheet(isPresented: $custom) {
       NavigationStack {

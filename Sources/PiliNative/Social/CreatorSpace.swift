@@ -36,7 +36,7 @@ struct CreatorSpace: View {
   @State private var collapsed = false
   // The section pager: one vertical page per tab, side by side.
   @State private var pageSize = CGSize(width: 400, height: 800)
-  @State private var motion = PagerIndicatorMotion()
+  @StateObject private var motion = PagerIndicatorMotion()
   @State private var paged: String?
   @State private var visited = Set<String>()
   @State private var scrollers = SpaceScrollers()
@@ -44,12 +44,12 @@ struct CreatorSpace: View {
   private final class SwipeFlag { var on = false }
   @State private var swipe = SwipeFlag()
   // Section rows, kept while switching tabs.
-  @State private var dynamics = InlinePager<DynamicEntry>()
-  @State private var uploads = InlinePager<Video>()
+  @StateObject private var dynamics = InlinePager<DynamicEntry>()
+  @StateObject private var uploads = InlinePager<Video>()
   /// 投稿 › 图文 lists the posts in place, as the official space does.
-  @State private var opus = InlinePager<CreatorOpus.Opus>()
-  @State private var bangumi = InlinePager<CreatorSpaceRecord.Media>()
-  @State private var folders = SpaceFolders()
+  @StateObject private var opus = InlinePager<CreatorOpus.Opus>()
+  @StateObject private var bangumi = InlinePager<CreatorSpaceRecord.Media>()
+  @StateObject private var folders = SpaceFolders()
   @State private var category: String?
   @State private var order = "pubdate"
   @State private var playing: SpacePlay?
@@ -104,7 +104,7 @@ struct CreatorSpace: View {
       // arrives behind it, and buttons put up over the blank loading page went blank for a moment
       // then came back. 预约 (known only then too) is in 更多, so they never shuffle either.
       if barButtons {
-        ToolbarItemGroup(placement: .topBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
           Button { route = .search } label: { Image(systemName: "magnifyingglass") }
             .accessibilityLabel("搜索空间")
           moreMenu
@@ -233,7 +233,7 @@ struct CreatorSpace: View {
         paged = value
       } else {
         alignPages()
-        withAnimation(.smooth(duration: 0.32)) { paged = value }
+        withAnimation(.liSmooth(0.32)) { paged = value }
       }
     }
     // A swipe to the right anywhere goes Back, as the system's content swipe does: past the first
@@ -1015,7 +1015,7 @@ private struct SpaceArchiveRow: View {
 /// reads the pager position, so a swipe does not rebuild the pages.
 private struct HeldInPlace: ViewModifier {
   let index: Int
-  let motion: PagerIndicatorMotion
+  @ObservedObject var motion: PagerIndicatorMotion
   let width: CGFloat
   func body(content: Content) -> some View {
     content.offset(x: (motion.progress - CGFloat(index)) * width)
@@ -1283,24 +1283,24 @@ private struct SpaceStatLabel: LabelStyle {
 }
 
 /// The space's favourite folders: created ones, then collected ones, each with its count.
-@MainActor @Observable final class SpaceFolders {
+@MainActor final class SpaceFolders: ObservableObject {
   struct Row: Decodable, Identifiable {
     let id: Int64, title: String?, cover: String?, media_count: Int?, type: Int?, state: Int?
     var key: String { "\(type ?? 0):\(id)" }
   }
   private struct Payload: Decodable { let count: Int?, list: [Row]?, has_more: Bool? }
   private struct GroupData: Decodable { let name: String?, mediaListResponse: Payload? }
-  var names = ["创建的收藏夹", "收藏和订阅"]
-  var values: [[Row]] = [[], []]
-  var counts = [0, 0]
-  var next = [0, 0]
-  var loading = [false, false]
-  var ready = false
-  var issue: String?
-  var busy = false
-  @ObservationIgnored private var scope: String?
-  @ObservationIgnored private var mid: Int64 = 0
-  @ObservationIgnored private var owner = ""
+  @Published var names = ["创建的收藏夹", "收藏和订阅"]
+  @Published var values: [[Row]] = [[], []]
+  @Published var counts = [0, 0]
+  @Published var next = [0, 0]
+  @Published var loading = [false, false]
+  @Published var ready = false
+  @Published var issue: String?
+  @Published var busy = false
+  private var scope: String?
+  private var mid: Int64 = 0
+  private var owner = ""
 
   func start(mid: Int64, owner: String) async {
     let key = "\(mid):\(owner)"
@@ -1358,7 +1358,7 @@ private struct SpaceStatLabel: LabelStyle {
 }
 
 private struct SpaceFolderSection: View {
-  let model: SpaceFolders
+  @ObservedObject var model: SpaceFolders
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       if model.ready {

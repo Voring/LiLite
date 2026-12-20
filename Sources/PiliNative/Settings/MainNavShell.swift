@@ -1,5 +1,4 @@
 import SwiftUI
-import Observation
 import UIKit
 
 private struct ShellContextKey: EnvironmentKey { static let defaultValue: NavigationChrome? = nil }
@@ -55,17 +54,17 @@ struct HomeChannelTopAction: Equatable {
   }
   static func == (a: Self, b: Self) -> Bool { a.chrome === b.chrome }
 }
-@MainActor @Observable private final class NavigationChrome {
-  private(set) var visible: [MainTab: Bool] = [:]
-  private(set) var fraction = 1.0
-  @ObservationIgnored private var owners: [MainTab: UUID] = [:]
-  @ObservationIgnored var listen = false
-  @ObservationIgnored var reduce = false
-  @ObservationIgnored var mode = NavigationHideMode.sync
-  @ObservationIgnored var active = MainTab.home
-  @ObservationIgnored private var mounted: [MainTab: WeakView] = [:]
-  @ObservationIgnored private var touched: [MainTab: WeakView] = [:]
-  @ObservationIgnored var reselect = RootTabReselect()
+@MainActor private final class NavigationChrome: ObservableObject {
+  @Published private(set) var visible: [MainTab: Bool] = [:]
+  @Published private(set) var fraction = 1.0
+  private var owners: [MainTab: UUID] = [:]
+  var listen = false
+  var reduce = false
+  var mode = NavigationHideMode.sync
+  var active = MainTab.home
+  private var mounted: [MainTab: WeakView] = [:]
+  private var touched: [MainTab: WeakView] = [:]
+  var reselect = RootTabReselect()
   private final class WeakView {
     weak var value: UIView?
     init(_ view: UIView) { value = view }
@@ -81,7 +80,7 @@ struct HomeChannelTopAction: Equatable {
     visible[t] = false
   }
   func reset() { if fraction != 1 { fraction = 1 } }
-  @ObservationIgnored private var travel: CGFloat = 0
+  private var travel: CGFloat = 0
   /// The header follows the finger at a calm rate after a small dead zone (so small
   /// corrections never twitch it). Only the release needs a settling animation.
   func drag(_ t: MainTab, delta: CGFloat, top: Bool, scroll: UIScrollView) {
@@ -113,7 +112,7 @@ struct HomeChannelTopAction: Equatable {
   }
   private func settle(_ value: Double) {
     guard fraction != value else { return }
-    withAnimation(reduce ? nil : .smooth(duration: 0.3)) { fraction = value }
+    withAnimation(reduce ? nil : .liSmooth(0.3)) { fraction = value }
   }
   func top(allowRefresh: Bool = true) {
     guard visible[active] == true, let root = mounted[active]?.value, root.window != nil else {
@@ -199,7 +198,7 @@ struct MainNavShell: View {
   let layout: NavigationLayout, badge: (MainTab) -> Text?
   @Binding var active: MainTab
   @Binding var incoming: [MainTab: IncomingRoute]
-  @State private var chrome = NavigationChrome()
+  @StateObject private var chrome = NavigationChrome()
   @State private var links = IncomingLinks()
   /// 改用侧边栏 is read once: the two tab view styles are different views, so switching them
   /// while running would rebuild every column and drop its navigation (the settings page the

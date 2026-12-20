@@ -363,7 +363,7 @@ struct TheaterSheet: View {
       .accessibilityLabel("更多")
       .contextMenu {
         Button(showTimeline ? "隐藏时间轴" : "显示时间轴", systemImage: "timeline.selection") {
-          withAnimation(.snappy(duration: 0.3)) { showTimeline.toggle() }
+          withAnimation(.liSnappy(0.3)) { showTimeline.toggle() }
         }
         Button("弹幕设置", systemImage: "slider.horizontal.3") { bulletSettings = true }
       }
@@ -409,7 +409,7 @@ struct TheaterSheet: View {
       // Locked, the player itself draws the closed lock where play was, takes the taps and says
       // how to unlock (Theater.lockedControls).
     }
-    .animation(.smooth(duration: 0.25), value: locked)
+    .animation(.liSmooth(0.25), value: locked)
     .onAppear { if model.streamInfo != nil { showInfo() } }
     .onChange(of: model.streamInfo) { _, info in if info != nil { showInfo() } }
     .task(id: infoPulse) {

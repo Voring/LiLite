@@ -1,6 +1,5 @@
 import AVKit
 import CryptoKit
-import Observation
 import SwiftUI
 
 private final class DownloadEvents: CertificateSessionDelegate, URLSessionDownloadDelegate, @unchecked Sendable {
@@ -104,8 +103,8 @@ final class DownloadLifecycle: NSObject, UIApplicationDelegate {
   }
 }
 /// Byte-count updates only invalidate the visible transfer indicators.
-@MainActor @Observable final class DownloadProgress {
-  var values: [String: Double] = [:]
+@MainActor final class DownloadProgress: ObservableObject {
+  @Published var values: [String: Double] = [:]
 }
 
 @MainActor final class Downloads: ObservableObject {

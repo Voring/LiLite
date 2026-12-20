@@ -237,7 +237,7 @@ struct CreatorMobileMedia: View {
         HStack {
           Spacer()
           Button {
-            withAnimation(.snappy) { asc.toggle() }
+            withAnimation(.liSnappy) { asc.toggle() }
           } label: {
             Label(asc ? "正序" : "倒序", systemImage: "arrow.up.arrow.down").font(.subheadline)
           }.buttonStyle(.plain).foregroundStyle(.secondary)
