@@ -432,8 +432,10 @@ func piliAssumeMainActor<T>(
 ) -> T {
   if #available(iOS 17, *) { return MainActor.assumeIsolated(body) }
   precondition(Thread.isMainThread, "piliAssumeMainActor 必须在主线程调用", file: file, line: line)
-  // 16.4 没有 assumeIsolated：断言已在主线程，直接同步执行。
-  return body()
+  // 16.4 没有 assumeIsolated：断言已在主线程，把演员隔离擦掉后同步执行。
+  return withoutActuallyEscaping(body) { escaping in
+    unsafeBitCast(escaping, to: (() -> T).self)()
+  }
 }
 
 // MARK: - 键盘焦点与按键 (iOS 17)
