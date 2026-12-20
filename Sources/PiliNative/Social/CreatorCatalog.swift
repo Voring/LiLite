@@ -55,12 +55,7 @@ struct CreatorGuards: View {
   }
   var body: some View {
     PageList(empty: "暂无大航海成员", autoMore: true) { cursor in
-      let page = Int(cursor ?? "1") ?? 1
-      let r = try await BiliAPI.shared.read(
-        "/xlive/app-ucenter/v1/guard/MainGuardCardAll",
-        ["page": String(page), "page_size": "20", "ruid": String(mid)],
-        host: "api.live.bilibili.com", expectedAccount: accounts.state.active ?? "", as: Payload.self)
-      return Page(items: (r.guard_top_list ?? []).enumerated().map { Ranked(rank: (page - 1) * 20 + $0.offset + 1, member: $0.element) }, next: r.has_more == 1 && !(r.guard_top_list ?? []).isEmpty ? String(page + 1) : nil)
+      try await load(cursor)
     } row: { entry in
       let r = entry.member
       PlainRowLink {
@@ -72,5 +67,18 @@ struct CreatorGuards: View {
           tagColor: r.guard_level == 1 ? .red : r.guard_level == 2 ? .purple : .blue)
       }
     }.id(accounts.state.active).navigationTitle(Text((name.map { $0 + "的" } ?? "") + "舰队" + (total.map { "（" + String($0) + "）" } ?? "")))
+  }
+  private func load(_ cursor: String?) async throws -> Page<Ranked> {
+    let page = Int(cursor ?? "1") ?? 1
+    let query: [String: String] = ["page": String(page), "page_size": "20", "ruid": String(mid)]
+    let owner: String = accounts.state.active ?? ""
+    let r = try await BiliAPI.shared.read(
+      "/xlive/app-ucenter/v1/guard/MainGuardCardAll", query,
+      host: "api.live.bilibili.com", expectedAccount: owner, as: Payload.self)
+    let rows: [Payload.Row] = r.guard_top_list ?? []
+    let base: Int = (page - 1) * 20
+    let items: [Ranked] = rows.enumerated().map { Ranked(rank: base + $0.offset + 1, member: $0.element) }
+    let next: String? = (r.has_more == 1 && !rows.isEmpty) ? String(page + 1) : nil
+    return Page(items: items, next: next)
   }
 }

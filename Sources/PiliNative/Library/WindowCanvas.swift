@@ -50,10 +50,16 @@ enum DeviceFold {
       // page out for a tabletop posture, its picture letterboxed, for most of a second. A fold
       // runs within the window, so one reaching past this view's sides (and any safe area
       // beside them) is not this screen's.
-      let slack = proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing + 1
-      return proxy.reservedRegions(kind: .division).first {
-        $0.isActive && $0.frame.minX >= -slack && $0.frame.maxX <= proxy.size.width + slack
-      }?.frame
+      let inset = proxy.safeAreaInsets
+      let slack: CGFloat = inset.leading + inset.trailing + 1
+      let width: CGFloat = proxy.size.width + slack
+      let regions = proxy.reservedRegions(kind: .division)
+      for region in regions {
+        let frame: CGRect = region.frame
+        guard region.isActive else { continue }
+        if frame.minX >= -slack && frame.maxX <= width { return frame }
+      }
+      return nil
     }
     return nil
   }

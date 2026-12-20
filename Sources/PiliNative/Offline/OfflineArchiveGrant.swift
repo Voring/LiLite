@@ -27,13 +27,14 @@ extension BiliAPI {
       let qualities = Set(f.video.filter(PlaybackOption.supportsOfflineVideo).map(\.id)).sorted(
         by: >)
       guard !qualities.isEmpty else { throw ServiceError("没有可缓存的画质") }
-      return .init(
-        archive: metadata, video: qualities,
-        audio: Set((f.audio ?? []).filter(PlaybackOption.supportsAudio).map(\.id)).sorted(by: >),
-        singleFile: false)
+      let audio: [Int] = (f.audio ?? []).filter(PlaybackOption.supportsAudio).map(\.id)
+      let codes: [Int] = Set(audio).sorted(by: >)
+      return .init(archive: metadata, video: qualities, audio: codes, singleFile: false)
     } catch let error as ServiceError where error.message == "这个视频没有分轨播放地址" {
       let legacy = try await legacyPlayback(bvid, cid: cid, expectedAccount: owner, forCache: true)
-      let qualities = Array(Set((legacy.body.accept_quality ?? []) + [legacy.body.quality ?? 0])).filter { $0 > 0 }.sorted(by: >)
+      var ids: [Int] = legacy.body.accept_quality ?? []
+      ids.append(legacy.body.quality ?? 0)
+      let qualities: [Int] = Array(Set(ids)).filter { $0 > 0 }.sorted(by: >)
       return .init(archive: metadata, video: qualities, audio: [], singleFile: false)
     }
   }

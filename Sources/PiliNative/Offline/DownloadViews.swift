@@ -220,23 +220,12 @@ struct OfflinePlayer: View {
           return false
         }))
   }
-  var body: some View {
-    PiliNavigationStack {
-      Group {
-        if let player {
-          offlineScreen(player)
-        } else if let issue {
-          Text(issue)
-        } else {
-          ProgressView()
-        }
-      }
-      .modifier(PlaybackEdgeInsets(fullscreen: true))
-      .navigationTitle(Text(video.part.isEmpty ? video.title : video.part)).navigationBarTitleDisplayMode(
-        .inline
-      )
-      .interactiveDismissDisabled(locked)
-      .toolbar {
+  private var playbackTaskID: String {
+    (accounts.state.active ?? "guest") + ":" + (accounts.state.owner(.role(.video)) ?? "guest")
+  }
+
+  @ToolbarContentBuilder
+  private var playbackToolbar: some ToolbarContent {
         if lockButton || locked{
           Button {locked.toggle();inspector.pick=nil} label:{Image(systemName:locked ? "lock.fill":"lock.open")}
             .accessibilityLabel(locked ? "解锁播放控件":"锁定播放控件")
@@ -273,88 +262,123 @@ struct OfflinePlayer: View {
         SleepTimerButton().labelStyle(.iconOnly)
         Button("关闭") { dismiss() }
         }
+  }
+
+  /// The player is built and bound here rather than inline in `body`: that closure had grown
+  /// to most of a hundred lines and the type checker gave up on the page.
+  private var segmentTaskID: String {
+    String(segment) + ":" + (accounts.state.owner(.role(.video)) ?? "")
+  }
+  @MainActor
+  private func loadSegmentBullets() async {
+    guard video.matchesOwner(accounts.state.owner(.role(.video)) ?? "") else {
+      bullets = []; return
+    }
+    let rows = await OfflineExtras.comments(dir, segment: segment)
+    if !Task.isCancelled {
+      bullets = rows.filter { BulletRecall.shared.visible($0, cid: video.cid) }
+      revision = UUID()
+    }
+  }
+  @MainActor
+  private func preparePlayback() async {
+    closePlayer(); cachedSegments = []; sponsorVisits = SponsorVisits();
+    skipHistory = EpisodeSkipHistory(); captions.reset(); bullets = []; revision = UUID()
+    issue = nil
+    do {
+      let i = try await Downloads.shared.playerItem(video)
+      try Task.checkCancellation()
+      upscale.begin(id: "offline:" + video.token, anime: false)
+      let p = AVPlayer(playerItem:i)
+      p.defaultRate=sessionSpeed?.wrappedValue ?? (SpeedPresets.valid(regularSpeed) ? Float(regularSpeed):1)
+      VideoTransport.prepare(p,i)
+      ItemAudioGain.attach(i)
+      OfflineDecoderItem.bind(p) { [weak p] message in
+        guard let p, player === p else { return }
+        closePlayer(); issue = message
       }
-    }.piliSheet(isPresented:$showPlayingRows){if let pickOffline{OfflinePlayingList(rows:playingRows,current:video.token,choose:pickOffline)}}.task(
-      id: (accounts.state.active ?? "guest") + ":"
-        + (accounts.state.owner(.role(.video)) ?? "guest")
-    ) {
-      closePlayer(); cachedSegments = []; sponsorVisits = SponsorVisits();
-      skipHistory = EpisodeSkipHistory(); captions.reset(); bullets = []; revision = UUID()
-      issue = nil
-      do {
-        let i = try await Downloads.shared.playerItem(video)
+      VideoTransport.background(
+        p, temporary: sessionPrefs.temporary ? sessionPrefs.background : nil)
+      systemMedia.setTemporary(sessionPrefs.temporary ? sessionPrefs.controls : nil)
+      try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+      systemMedia.bind(
+        p,
+        title: .init(
+          title: video.part.isEmpty ? video.title : video.part,
+          artist: video.part.isEmpty ? nil : video.title), next: next, previous: previous)
+      player = p
+      let key = video.token
+      let viewer = accounts.state.active; resumeViewer = viewer; resumeID = key
+      cachedSegments = await OfflineExtras.markers(dir)
+      try Task.checkCancellation()
+      let t = OfflineWatchBook.read(key, viewer: viewer)?.start ?? 0
+      if t > 0, let duration = try? await i.asset.load(.duration),
+        t < max(0, duration.seconds - 0.4)
+      {
         try Task.checkCancellation()
-        upscale.begin(id: "offline:" + video.token, anime: false)
-        let p = AVPlayer(playerItem:i)
-        p.defaultRate=sessionSpeed?.wrappedValue ?? (SpeedPresets.valid(regularSpeed) ? Float(regularSpeed):1)
-        VideoTransport.prepare(p,i)
-        ItemAudioGain.attach(i)
-        OfflineDecoderItem.bind(p) { [weak p] message in
-          guard let p, player === p else { return }
-          closePlayer(); issue = message
-        }
-        VideoTransport.background(
-          p, temporary: sessionPrefs.temporary ? sessionPrefs.background : nil)
-        systemMedia.setTemporary(sessionPrefs.temporary ? sessionPrefs.controls : nil)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-        systemMedia.bind(
-          p,
-          title: .init(
-            title: video.part.isEmpty ? video.title : video.part,
-            artist: video.part.isEmpty ? nil : video.title), next: next, previous: previous)
-        player = p
-        let key = video.token
-        let viewer = accounts.state.active; resumeViewer = viewer; resumeID = key
-        cachedSegments = await OfflineExtras.markers(dir)
-        try Task.checkCancellation()
-        let t = OfflineWatchBook.read(key, viewer: viewer)?.start ?? 0
-        if t > 0, let duration = try? await i.asset.load(.duration),
-          t < max(0, duration.seconds - 0.4)
-        {
-          try Task.checkCancellation()
-          OfflineDecoderItem.aboutToSeek(p, to: t)
-          _ = await p.seek(
-            to: CMTime(seconds: t, preferredTimescale: 600), toleranceBefore: .zero,
-            toleranceAfter: .zero)
-        }
-        try Task.checkCancellation()
-        PlaybackSleepTimer.shared.bind(p, item: i, handlesEnd: true, onSleep: { [weak p, weak i] in
-          guard let p, let i, p.currentItem === i else { return }
-          OfflineWatchBook.store(key, viewer: viewer, seconds: p.currentTime().seconds, duration: i.duration.seconds)
-        })
-        observer = p.addPeriodicTimeObserver(
-          forInterval: CMTime(value: 1, timescale: 10), queue: .main
-        ) { t in piliAssumeMainActor {
-            if t.seconds.isFinite && t.seconds >= 0 && t.seconds < Double(Int32.max) {
-            seconds = t.seconds
-            if p.rate > 0,
-              let marker = video.episodeClips?.first(where: { $0.contains(t.seconds) }),
-              let target = skipHistory.target(
-                marker, mode: EpisodeSkipMode(rawValue: skipMode) ?? .once)
-            {
-              seek(p, target)
-            }
-              if p.rate > 0, UserDefaults.standard.bool(forKey: "sponsor.enabled"),
-                let seg = sponsorVisits.next(cachedSegments, time: t.seconds, rules: .current())
-              {
-                seek(p, seg.segment[1])
-              }
-            let tick = Int(t.seconds / 6)
-            if lastSaved != tick {
-              lastSaved = tick
-                if Downloads.shared.list.contains(where: { $0.token == key }) {
-                  OfflineWatchBook.store(
-                    key, viewer: viewer, seconds: t.seconds, duration: i.duration.seconds)
-                }
-            }
+        OfflineDecoderItem.aboutToSeek(p, to: t)
+        _ = await p.seek(
+          to: CMTime(seconds: t, preferredTimescale: 600), toleranceBefore: .zero,
+          toleranceAfter: .zero)
+      }
+      try Task.checkCancellation()
+      PlaybackSleepTimer.shared.bind(p, item: i, handlesEnd: true, onSleep: { [weak p, weak i] in
+        guard let p, let i, p.currentItem === i else { return }
+        OfflineWatchBook.store(key, viewer: viewer, seconds: p.currentTime().seconds, duration: i.duration.seconds)
+      })
+      observer = p.addPeriodicTimeObserver(
+        forInterval: CMTime(value: 1, timescale: 10), queue: .main
+      ) { t in piliAssumeMainActor {
+          if t.seconds.isFinite && t.seconds >= 0 && t.seconds < Double(Int32.max) {
+          seconds = t.seconds
+          if p.rate > 0,
+            let marker = video.episodeClips?.first(where: { $0.contains(t.seconds) }),
+            let target = skipHistory.target(
+              marker, mode: EpisodeSkipMode(rawValue: skipMode) ?? .once)
+          {
+            seek(p, target)
           }
-        } }
-        p.playImmediately(atRate:p.defaultRate)
-        let saved = await OfflineExtras.captions(dir)
-        try Task.checkCancellation()
-        await captions.offline(saved)
-      } catch { if !Task.isCancelled { issue = error.localizedDescription } }
-    }.onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { event in
+            if p.rate > 0, UserDefaults.standard.bool(forKey: "sponsor.enabled"),
+              let seg = sponsorVisits.next(cachedSegments, time: t.seconds, rules: .current())
+            {
+              seek(p, seg.segment[1])
+            }
+          let tick = Int(t.seconds / 6)
+          if lastSaved != tick {
+            lastSaved = tick
+              if Downloads.shared.list.contains(where: { $0.token == key }) {
+                OfflineWatchBook.store(
+                  key, viewer: viewer, seconds: t.seconds, duration: i.duration.seconds)
+              }
+          }
+        }
+      } }
+      p.playImmediately(atRate:p.defaultRate)
+      let saved = await OfflineExtras.captions(dir)
+      try Task.checkCancellation()
+      await captions.offline(saved)
+    } catch { if !Task.isCancelled { issue = error.localizedDescription } }
+  }
+  var body: some View {
+    PiliNavigationStack {
+      Group {
+        if let player {
+          offlineScreen(player)
+        } else if let issue {
+          Text(issue)
+        } else {
+          ProgressView()
+        }
+      }
+      .modifier(PlaybackEdgeInsets(fullscreen: true))
+      .navigationTitle(Text(video.part.isEmpty ? video.title : video.part)).navigationBarTitleDisplayMode(
+        .inline
+      )
+      .interactiveDismissDisabled(locked)
+      .toolbar { playbackToolbar }
+    }.piliSheet(isPresented:$showPlayingRows){if let pickOffline{OfflinePlayingList(rows:playingRows,current:video.token,choose:pickOffline)}}
+    .task(id: playbackTaskID) { await preparePlayback() }
+    .onReceive(NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime)) { event in
       guard let player, let item = event.object as? AVPlayerItem, player.currentItem === item else {
         return
       }
@@ -390,16 +414,7 @@ struct OfflinePlayer: View {
     .onChange(of: sessionPrefs.controls) { _, v in
       systemMedia.setTemporary(sessionPrefs.temporary ? v : nil)
     }
-    .task(id: String(segment) + ":" + (accounts.state.owner(.role(.video)) ?? "")) {
-      guard video.matchesOwner(accounts.state.owner(.role(.video)) ?? "") else {
-        bullets = []; return
-      }
-      let rows = await OfflineExtras.comments(dir, segment: segment)
-      if !Task.isCancelled {
-        bullets = rows.filter { BulletRecall.shared.visible($0, cid: video.cid) }
-        revision = UUID()
-      }
-    }.onReceive(BulletRecall.shared.changes) { key in
+    .task(id: segmentTaskID) { await loadSegmentBullets() }.onReceive(BulletRecall.shared.changes) { key in
       if key.cid == video.cid {
         bullets.removeAll { $0.entryID == key.dmid }
         revision = UUID()

@@ -161,57 +161,7 @@ struct FeedView: View {
         // container the bar is either this reader's safe area or measured by the probe.
         let top = max(windowInsets.top, safe.safeAreaInsets.top)
         VStack(spacing: 0) {
-          VStack(spacing: 0) {
-            if let hinge {
-              HStack(spacing: 0) {
-                HStack(spacing: 10) {
-                  avatarItem
-                  if channels.count > 1 {
-                    HomeChannelBar(channels: channels, shelf: $shelf, motion: channelMotion, inset: 6, centered: false)
-                      .frame(maxWidth: .infinity, alignment: .leading)
-                      // Channels running on past the half fade out short of the hinge.
-                      .mask {
-                        HStack(spacing: 0) {
-                          Rectangle()
-                          LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 20)
-                        }.padding(.vertical, -12)
-                      }
-                  } else {
-                    Spacer(minLength: 0)
-                  }
-                }
-                .padding(.leading, 16).padding(.trailing, 12)
-                .frame(width: max(0, hinge.lowerBound), alignment: .leading)
-                HStack(spacing: 10) { searchItem; bellItem }
-                  .padding(.leading, hinge.upperBound - hinge.lowerBound + 16).padding(.trailing, 16)
-                  .frame(maxWidth: .infinity)
-              }.padding(.top, 2).padding(.bottom, 8)
-            } else if oneRow {
-              HStack(spacing: 10) {
-                avatarItem
-                HomeChannelBar(channels: channels, shelf: $shelf, motion: channelMotion, inset: 6, centered: false)
-                  .frame(maxWidth: .infinity, alignment: .leading)
-                  .mask { Rectangle().padding(.vertical, -12) }
-                HStack(spacing: 10) { searchItem; bellItem }
-                  .frame(width: min(360, max(260, safe.size.width * 0.32)))
-              }.padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 8)
-            } else {
-              headerRow.padding(.top, 2).padding(.bottom, 8)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { searchHeight = $0 }
-                .homeSearchControls()
-              if channels.count > 1 {
-                HomeChannelBar(channels: channels, shelf: $shelf, motion: channelMotion).padding(.bottom, 6)
-              }
-            }
-          }
-          .fixedSize(horizontal: false, vertical: true)
-          .padding(.leading, reserved.leading).padding(.trailing, reserved.trailing)
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
-          // As Coolapk does: the header, status bar included, is frosted glass the feed scrolls
-          // under, instead of a band the feed stops at.
-          .padding(.top, top)
-          .background { FeedHeaderShade() }
-          .zIndex(1)
+          headerBar(channels, safe)
           // Lay out the full exposed page once. The header and page then translate together.
           GeometryReader { viewport in
             deck(channels, viewport: viewport.size, under: headerHeight + top)
@@ -225,14 +175,7 @@ struct FeedView: View {
         .ignoresSafeArea(.container, edges: [.top, .bottom])
         .padding(.top, reserved.top)
         .onGeometryChange(for: FeedHeaderInsets.self) { proxy in
-          // Scaled, the regions come in unscaled coordinates: the Dynamic Island landed inside
-          // the header and pushed it, with the feed under it, off to the right edge.
-          guard #available(iOS 27.1, *), !interfaceScaled else { return FeedHeaderInsets(width: proxy.size.width) }
-          var insets = FeedHeaderInsets.avoiding(width: proxy.size.width, height: headerHeight + top,
-            divisions: proxy.reservedRegions(kind: .division).filter(\.isActive).map(\.frame),
-            occlusions: proxy.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame))
-          insets.width = proxy.size.width
-          return insets
+          headerInsets(proxy, top: top)
         } action: { next in
           // While an iPhone Duo folds or unfolds, the regions arrive for a moment from the screen
           // being left (or turned a quarter): the header jumped to one half, then 124 pt right,
@@ -285,6 +228,77 @@ struct FeedView: View {
   }
   /// Each channel page runs under the frosted header: its top `under` points are safe area, so
   /// lists start below the header and scroll on beneath it, and anything fixed sits below it.
+  /// Scaled, the regions come in unscaled coordinates: the Dynamic Island landed inside the
+  /// header and pushed it, with the feed under it, off to the right edge.
+  private func headerInsets(_ proxy: GeometryProxy, top: CGFloat) -> FeedHeaderInsets {
+    let width: CGFloat = proxy.size.width
+    guard #available(iOS 27.1, *), !interfaceScaled else { return FeedHeaderInsets(width: width) }
+    let divisions: [CGRect] = proxy.reservedRegions(kind: .division).filter(\.isActive).map(\.frame)
+    let occlusions: [CGRect] = proxy.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+    var insets = FeedHeaderInsets.avoiding(width: width, height: headerHeight + top,
+      divisions: divisions, occlusions: occlusions)
+    insets.width = width
+    return insets
+  }
+  /// The header: avatar, channels, search and messages, laid out per posture. Split out of `body`
+  /// so the type checker is not asked to infer the whole page in one expression.
+  @ViewBuilder
+  private func headerBar(_ channels: [HomeChannel], _ safe: GeometryProxy) -> some View {
+    let oneRow = channels.count > 1 && WindowCanvas.shared.large && safe.size.width >= 700
+    let hinge = reserved.fold
+    let top = max(windowInsets.top, safe.safeAreaInsets.top)
+          VStack(spacing: 0) {
+            if let hinge {
+              HStack(spacing: 0) {
+                HStack(spacing: 10) {
+                  avatarItem
+                  if channels.count > 1 {
+                    HomeChannelBar(channels: channels, shelf: $shelf, motion: channelMotion, inset: 6, centered: false)
+                      .frame(maxWidth: .infinity, alignment: .leading)
+                      // Channels running on past the half fade out short of the hinge.
+                      .mask {
+                        HStack(spacing: 0) {
+                          Rectangle()
+                          LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 20)
+                        }.padding(.vertical, -12)
+                      }
+                  } else {
+                    Spacer(minLength: 0)
+                  }
+                }
+                .padding(.leading, 16).padding(.trailing, 12)
+                .frame(width: max(0, hinge.lowerBound), alignment: .leading)
+                HStack(spacing: 10) { searchItem; bellItem }
+                  .padding(.leading, hinge.upperBound - hinge.lowerBound + 16).padding(.trailing, 16)
+                  .frame(maxWidth: .infinity)
+              }.padding(.top, 2).padding(.bottom, 8)
+            } else if oneRow {
+              HStack(spacing: 10) {
+                avatarItem
+                HomeChannelBar(channels: channels, shelf: $shelf, motion: channelMotion, inset: 6, centered: false)
+                  .frame(maxWidth: .infinity, alignment: .leading)
+                  .mask { Rectangle().padding(.vertical, -12) }
+                HStack(spacing: 10) { searchItem; bellItem }
+                  .frame(width: min(360, max(260, safe.size.width * 0.32)))
+              }.padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 8)
+            } else {
+              headerRow.padding(.top, 2).padding(.bottom, 8)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { searchHeight = $0 }
+                .homeSearchControls()
+              if channels.count > 1 {
+                HomeChannelBar(channels: channels, shelf: $shelf, motion: channelMotion).padding(.bottom, 6)
+              }
+            }
+          }
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.leading, reserved.leading).padding(.trailing, reserved.trailing)
+          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+          // As Coolapk does: the header, status bar included, is frosted glass the feed scrolls
+          // under, instead of a band the feed stops at.
+          .padding(.top, top)
+          .background { FeedHeaderShade() }
+          .zIndex(1)
+  }
   private func deck(_ channels: [HomeChannel], viewport: CGSize, under: CGFloat) -> some View {
     let owner = accounts.state.owner(.role(.recommend)) ?? ""
     // The app feed is personal only with the account's access key: reload once it is authorised.

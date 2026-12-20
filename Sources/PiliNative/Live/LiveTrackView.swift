@@ -66,16 +66,13 @@ struct LiveTrackView: View {
       items: timeline.entries.map(\.bullet), time: 0, revision: timeline.revision,
       clock: player, inspector: inspector, fullscreen: fullscreen
     )
-    .onAppear { timeline.update(lines: chat.lines, player: player, shield: shield, fresh: true) }
-    .onChange(of: chat.lines.last?.id) { _, _ in
-      timeline.update(lines: chat.lines, player: player, shield: shield, fresh: false)
-    }
-    .onChange(of: rules) { _, _ in
-      timeline.update(lines: chat.lines, player: player, shield: shield, fresh: false)
-    }
-    .onChange(of: ObjectIdentifier(player)) { _, _ in
-      timeline.update(lines: chat.lines, player: player, shield: shield, fresh: true)
-    }
+    .onAppear { refresh(fresh: true) }
+    .onChange(of: chat.lines.last?.id) { _, _ in refresh(fresh: false) }
+    .onChange(of: rules) { _, _ in refresh(fresh: false) }
+    .onChange(of: ObjectIdentifier(player)) { _, _ in refresh(fresh: true) }
     .allowsHitTesting(false)
+  }
+  private func refresh(fresh: Bool) {
+    timeline.update(lines: chat.lines, player: player, shield: shield, fresh: fresh)
   }
 }

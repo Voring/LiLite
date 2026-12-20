@@ -810,8 +810,11 @@ private struct ZoomSpring {
         Self.fade(after: 0, over: 0.18) { scene.page.alpha = 1 }
         if let pictures {
           let hero = scene.landing(for: cover)
-          if abs(hero.minX - assumed.minX) + abs(hero.minY - assumed.minY) + abs(hero.width - assumed.width)
-            + abs(hero.height - assumed.height) > 1 {
+          let dx: CGFloat = abs(hero.minX - assumed.minX)
+          let dy: CGFloat = abs(hero.minY - assumed.minY)
+          let dw: CGFloat = abs(hero.width - assumed.width)
+          let dh: CGFloat = abs(hero.height - assumed.height)
+          if dx + dy + dw + dh > 1 {
             // The hero is not where the last page had it: the picture bends its way there.
             let frame = scene.pictureLanding(for: cover)
             let turn = UIViewPropertyAnimator(duration: 0, timingParameters: ZoomSpring.open.timing())

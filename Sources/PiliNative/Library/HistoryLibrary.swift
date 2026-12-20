@@ -64,26 +64,31 @@ struct ProfileFullHistory: View {
   @State private var confirmPause: Bool?
   @State private var paused: Bool?
   @State private var visit: Int64?
-  var body: some View {
-    PageList(empty: "暂无观看记录") {
-      cursor in
-      let scope = identity
-      let (page, choices) = try await BiliAPI.shared.fullHistory(
-        uid, category: category, term: term, cursor: cursor)
-      try Task.checkCancellation()
-      guard scope == identity else { throw CancellationError() }
-      if cursor == nil {
-        loaded = [:]
-        if term.isEmpty, category == "all", let choices {
-          var seen: Set<String> = ["all"]
-          tabs = choices.filter {
-            !$0.name.isEmpty && !$0.type.isEmpty && seen.insert($0.type).inserted
-          }
+  private func fetch(_ cursor: String?) async throws -> Page<LibraryHistoryItem> {
+    let scope = identity
+    let result = try await BiliAPI.shared.fullHistory(uid, category: category, term: term, cursor: cursor)
+    let page: Page<LibraryHistoryItem> = result.0
+    let choices: [MineHistoryPage.Tab]? = result.1
+    try Task.checkCancellation()
+    guard scope == identity else { throw CancellationError() }
+    if cursor == nil {
+      loaded = [:]
+      if term.isEmpty, category == "all", let choices {
+        var seen: Set<String> = ["all"]
+        let filtered: [MineHistoryPage.Tab] = choices.filter {
+          !$0.name.isEmpty && !$0.type.isEmpty && seen.insert($0.type).inserted
         }
+        tabs = filtered
       }
-      for item in page.items { if let key = item.record.deleteKey { loaded[key] = item } }
-      selected.formIntersection(Set(loaded.keys))
-      return page
+    }
+    for item in page.items { if let key = item.record.deleteKey { loaded[key] = item } }
+    let keys: Set<String> = Set(loaded.keys)
+    selected.formIntersection(keys)
+    return page
+  }
+  var body: some View {
+    PageList(empty: "暂无观看记录") { cursor in
+      try await fetch(cursor)
     } row: { item in
       row(item)
     }
