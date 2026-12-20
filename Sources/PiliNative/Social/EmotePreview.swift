@@ -54,6 +54,7 @@ struct EmoteMenuPreview: View {
     pop.sourceRect = rect
     presenter.present(controller, animated: true)
   }
+  @available(iOS 17.0, *)
   static func menu(_ item: Item, open: @escaping (URL) -> Void) -> UITextItem.MenuConfiguration {
     let image = UIImageView(image: item.image)
     image.contentMode = .scaleAspectFit

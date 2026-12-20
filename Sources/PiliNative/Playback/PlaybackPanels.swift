@@ -209,7 +209,7 @@ struct PlaybackPanels<Surface: View, Info: View, Replies: View>: View {
         .ignoresSafeArea(edges: .top)
     }
     .ignoresSafeArea(.container, edges: .top)
-    .navigationDestination(item: $replyLink) { link in
+    .piliNavigationDestination(item: $replyLink) { link in
       LinkDestination(item: link).environment(\.replyOpenLink, nil)
     }
     .toolbar(.hidden, for: .navigationBar)
@@ -535,7 +535,7 @@ private struct PlayerPageHeaderButtons: View {
 /// vertical bar beside the player.
 private struct HorizontalBarsOnly: ViewModifier {
   func body(content: Content) -> some View {
-    if #available(iOS 27.1, *) { content.toolbarVerticalBehavior(.disabled) } else { content }
+    content
   }
 }
 

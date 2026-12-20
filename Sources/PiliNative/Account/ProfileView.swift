@@ -50,7 +50,7 @@ struct ProfileView: View {
         withAnimation { shown = target }
       }
       .onChange(of: shown) { _, target in if destination != target { destination = target } }
-      .navigationDestination(item: $shown) { target in
+      .piliNavigationDestination(item: $shown) { target in
         switch target {
         case .space(let uid, let name):
           if let mid = Int64(uid) { CreatorSpace(mid: mid, name: name) }

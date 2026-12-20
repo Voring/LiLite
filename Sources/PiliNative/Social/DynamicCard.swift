@@ -35,7 +35,7 @@ private struct MomentNavigation: ViewModifier {
       // own, and a second one on the same view can be ignored.
       .background {
         Color.clear.frame(width: 0, height: 0)
-          .navigationDestination(item: $target) { MomentTargetView(target: $0) }
+          .piliNavigationDestination(item: $target) { MomentTargetView(target: $0) }
       }
   }
 }

@@ -80,8 +80,8 @@ private struct FolderScreenContent: View {
         .piliSheet(isPresented: $sharing) {
           DynamicComposer(resource: .init(id: id, type: 4300, title: info.title)) {}
         }
-        .navigationDestination(item: $coverPreview) { NativeGallery([.init($0)]) }
-        .navigationDestination(item: $creator) { CreatorSpace(mid: $0.mid, name: $0.name) }
+        .piliNavigationDestination(item: $coverPreview) { NativeGallery([.init($0)]) }
+        .piliNavigationDestination(item: $creator) { CreatorSpace(mid: $0.mid, name: $0.name) }
       } else if let loadError {
         PageFailure(message: loadError) { revision += 1 }
       } else {

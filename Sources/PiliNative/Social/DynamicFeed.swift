@@ -138,7 +138,7 @@ private struct AccountDynamicFeed: View {
       }
       .onChange(of: positionValue) { _, _ in drawer = false }
       .onChange(of: defaultFeed) { _, value in kind = (FeedScope(rawValue: value) ?? .all).request }
-      .navigationDestination(item: $destination) { value in
+      .piliNavigationDestination(item: $destination) { value in
         switch value {
         case .creator(let mid, let name): CreatorSpace(mid: mid, name: name)
         case .room(let id, let title): LivePlayer(id: id, title: title)

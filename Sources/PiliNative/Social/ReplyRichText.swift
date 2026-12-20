@@ -266,6 +266,7 @@ private struct ReplyTextBody: UIViewRepresentable {
     var overflow: Bool?
     var content: ContentKey?
     var measured: (width: CGFloat, result: CGSize)?
+    @available(iOS 17.0, *)
     func textView(
       _ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction
     ) -> UIAction? {
@@ -281,6 +282,7 @@ private struct ReplyTextBody: UIViewRepresentable {
       default: return defaultAction
       }
     }
+    @available(iOS 17.0, *)
     func textView(
       _ textView: UITextView, menuConfigurationFor textItem: UITextItem, defaultMenu: UIMenu
     ) -> UITextItem.MenuConfiguration? {

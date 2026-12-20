@@ -68,12 +68,14 @@ private struct FeedWaterfallWindow<Item: Identifiable, Row: View>: View {
           }
         }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       }
-      .onGeometryChange(for: Int.self) { proxy in
-        let y = -proxy.frame(in: .scrollView(axis: .vertical)).minY
-        return y.isFinite ? Int(floor(max(0, y) / step)) : 0
-      } action: {
-        region = $0
-      }
+      .piliOnScrollGeometryChange(
+        for: Int.self,
+        of: { geo in
+          let y = geo.contentOffset.y
+          return y.isFinite ? Int(floor(max(0, y) / step)) : 0
+        },
+        action: { _, new in region = new }
+      )
   }
 }
 

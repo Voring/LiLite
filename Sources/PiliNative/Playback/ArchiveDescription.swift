@@ -35,8 +35,8 @@ struct ArchiveDescription: View {
     }
     .onChange(of:cid){_,_ in origin=nil}
     .piliSheet(item:$origin){SponsorSourceSheet(source:$0)}
-    .navigationDestination(item:$website){SitePage(url:$0)}
-    .navigationDestination(item: $route) { LinkDestination(item: $0) }
+    .piliNavigationDestination(item:$website){SitePage(url:$0)}
+    .piliNavigationDestination(item: $route) { LinkDestination(item: $0) }
     .onDisappear { resolve?.cancel() }
     .alert("无法打开链接", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
       Button("好") {}

@@ -58,24 +58,15 @@ final class MPVPiPFrames: @unchecked Sendable {
       CFDictionarySetValue(entry, Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(),
         Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
     }
-    if #available(iOS 17.0, *) {
-      let renderer = layer.sampleBufferRenderer
-      if renderer.status == .failed || renderer.requiresFlushToResumeDecoding { renderer.flush() }
-      guard renderer.isReadyForMoreMediaData else { return }
-      renderer.enqueue(sample)
-      guard renderer.status != .failed else { return }
-    } else {
-      if layer.status == .failed || layer.requiresFlushToResumeDecoding { layer.flush() }
-      guard layer.isReadyForMoreMediaData else { return }
-      layer.enqueue(sample)
-      guard layer.status != .failed else { return }
-    }
+    if layer.status == .failed || layer.requiresFlushToResumeDecoding { layer.flush() }
+    guard layer.isReadyForMoreMediaData else { return }
+    layer.enqueue(sample)
+    guard layer.status != .failed else { return }
     lastFrame = ProcessInfo.processInfo.systemUptime
     if !hasFrame { hasFrame = true; didEnqueue?() }
   }
   func reset() {
-    if #available(iOS 17.0, *) { layer.sampleBufferRenderer.flush(removingDisplayedImage: true) }
-    else { layer.flushAndRemoveImage() }
+    layer.flushAndRemoveImage()
     pool = nil
     format = nil
     hasFrame = false

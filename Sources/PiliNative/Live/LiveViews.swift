@@ -208,7 +208,7 @@ struct LivePlayer: View {
   @Environment(\.colorScheme) private var colorScheme
   @State private var expandedChat = false
   /// The season an official match room carries, for its 赛程 · 回放 · 选手评分 tabs.
-  @StateObject private var matchStore: LiveMatchStore? = nil
+  @State private var matchStore: LiveMatchStore?
   /// 0 is 互动; the match tabs follow.
   @State private var roomTab = 0
   /// The match tab under the picture in the wide layout (赛程 first).

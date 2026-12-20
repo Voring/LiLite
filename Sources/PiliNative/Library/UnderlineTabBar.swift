@@ -20,7 +20,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
         HStack(spacing: 0) {
           ForEach(items, id: \.self) { tab($0).frame(maxWidth: .infinity) }
         }
-        .coordinateSpace(.named("underline.tabs"))
+        .coordinateSpace(name: "underline.tabs"))
         .overlay(alignment: .bottomLeading) { follower }
       } else {
         ScrollViewReader { proxy in
@@ -29,7 +29,7 @@ struct UnderlineTabBar<Item: Hashable>: View {
               ForEach(items, id: \.self) { tab($0).id($0) }
             }
             .padding(.horizontal, 6)
-            .coordinateSpace(.named("underline.tabs"))
+            .coordinateSpace(name: "underline.tabs"))
             .overlay(alignment: .bottomLeading) { follower }
           }
           .onChange(of: selection) { _, value in

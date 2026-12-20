@@ -20,7 +20,7 @@ struct PiliNavigationStack<Content: View>: View {
   var body: some View {
     SwiftUI.NavigationStack {
       content
-        .navigationDestination(item: incoming ?? .constant(nil)) { request in
+        .piliNavigationDestination(item: incoming ?? .constant(nil)) { request in
           LinkDestination(item: request.link)
         }
         .background(MotionProbe().frame(width: 0, height: 0))

@@ -159,7 +159,7 @@ struct OpenSharedLink: View {
         Button("打开") { request = Request(input: input) }.disabled(input.isEmpty || request != nil)
       }
       if let error { Text(error).foregroundStyle(.secondary) }
-    }.navigationTitle("打开链接").navigationDestination(item: $route) { LinkDestination(item: $0) }
+    }.navigationTitle("打开链接").piliNavigationDestination(item: $route) { LinkDestination(item: $0) }
       .onChange(of: input) { _, value in
         if request?.input != value { request = nil }
         error = nil

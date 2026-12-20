@@ -117,26 +117,25 @@ struct Theater: View {
             }
           }
         }.frame(width: size.width, height: size.height).clipped().contentShape(Rectangle())
-          .simultaneousGesture(
-            MagnifyGesture().onChanged { v in
-              guard showsControls, !system, !clock.picture.inPictureInPicture else { return }
+          .modifier(PiliPinchZoom(
+            active: showsControls && !system && !clock.picture.inPictureInPicture,
+            mask: system || !showsControls ? .subviews : .all,
+            changed: { magnification, anchor in
               if initialZoom == nil { initialZoom = zoom }
               touch.pinching = true
               touch.horizontalSeek = nil
               zoom = (initialZoom ?? zoom).magnified(
-                v.magnification,
-                anchor: CGPoint(x: v.startAnchor.x, y: v.startAnchor.y), size: size,
-                shrinks: shrinks)
+                magnification, anchor: anchor, size: size, shrinks: shrinks)
               if !visible { visible = true }
-            }.onEnded { _ in
+            },
+            ended: {
               if touch.pinching {
                 touch.ignorePanBefore = ProcessInfo.processInfo.systemUptime + 0.2
               }
               initialZoom = nil
               touch.pinching = false
               wake()
-            }, including: system || !showsControls ? .subviews : .all
-          )
+            }))
           .simultaneousGesture(
             TapGesture(count:2).exclusively(before:TapGesture()).onEnded{value in
               guard case .second=value,showsControls,!system,!clock.picture.inPictureInPicture,touch.acceptsPan else{return}
@@ -894,5 +893,37 @@ struct Theater: View {
     zoom = ViewportZoom()
     initialZoom = nil
     touch.pinching = false
+  }
+}
+
+/// `MagnifyGesture`（iOS 17）在 16.4 上换成 `MagnificationGesture`：缩放倍数一致，
+/// 只是拿不到捏合起点，锚点退回画面中心。
+private struct PiliPinchZoom: ViewModifier {
+  let active: Bool
+  let mask: GestureMask
+  let changed: (CGFloat, CGPoint) -> Void
+  let ended: () -> Void
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.simultaneousGesture(
+        MagnifyGesture()
+          .onChanged { v in
+            guard active else { return }
+            changed(v.magnification, CGPoint(x: v.startAnchor.x, y: v.startAnchor.y))
+          }
+          .onEnded { _ in ended() },
+        including: mask)
+    } else {
+      content.simultaneousGesture(
+        MagnificationGesture()
+          .onChanged { m in
+            guard active else { return }
+            changed(m, CGPoint(x: 0.5, y: 0.5))
+          }
+          .onEnded { _ in ended() },
+        including: mask)
+    }
   }
 }

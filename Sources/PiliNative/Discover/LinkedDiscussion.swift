@@ -57,7 +57,7 @@ private struct LinkedDiscussion: ViewModifier {
           page=Thread(oid:oid,type:type,author:author,reader:accounts.state.active,link:requested)
         }
       }
-      .navigationDestination(item:$page){target in
+      .piliNavigationDestination(item:$page){target in
         Discussion(oid:target.oid,type:target.type,root:target.link.root,owner:target.author,anchor:target.link.anchor)
           .environment(\.replyPlayback,playback)
       }

@@ -145,7 +145,7 @@ struct AvatarEditor: View {
       .onEnded { _ in dragStart = nil }
   }
   private func pinch(_ photo: UIImage) -> some Gesture {
-    MagnifyGesture()
+    MagnificationGesture()
       .onChanged { g in
         let start = pinchStart ?? scale
         pinchStart = start

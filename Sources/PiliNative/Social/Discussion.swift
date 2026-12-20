@@ -607,7 +607,7 @@ struct Discussion: View {
       pictures = []
       share = false
     }
-    .navigationDestination(item: $route) { target in
+    .piliNavigationDestination(item: $route) { target in
       routeDestination(target).environment(\.replyPanelPresenter, nil).environment(\.panelBottomInset, 0)
     }
     .overlay(alignment: .bottomTrailing) {
@@ -1095,10 +1095,10 @@ struct Discussion: View {
       in: RoundedRectangle(cornerRadius: 8, style: .continuous))
   }
   private func previewLine(_ child: Reply) -> some View {
-    let name = Text(child.member?.uname ?? "用户").foregroundStyle(.tint)
-    let up = child.mid != nil && child.mid == subjectOwner ? Text(" UP").font(.caption2.weight(.bold)).foregroundStyle(.pink) : Text("")
-    let pictures = (child.content.pictures?.count ?? 0) > 0 ? Text(" [图片]").foregroundStyle(.secondary) : Text("")
-    return (name + up + Text(": ") + Text(child.content.message).foregroundStyle(.primary.opacity(0.85)) + pictures)
+    let name = Text(child.member?.uname ?? "用户").foregroundColor(.tint)
+    let up = child.mid != nil && child.mid == subjectOwner ? Text(" UP").font(.caption2.weight(.bold)).foregroundColor(.pink) : Text("")
+    let pictures = (child.content.pictures?.count ?? 0) > 0 ? Text(" [图片]").foregroundColor(.secondary) : Text("")
+    return (name + up + Text(": ") + Text(child.content.message).foregroundColor(.primary.opacity(0.85)) + pictures)
       .font(.subheadline).lineSpacing(2).lineLimit(2).multilineTextAlignment(.leading)
   }
   @ViewBuilder private func replyActions(_ r: Reply) -> some View {

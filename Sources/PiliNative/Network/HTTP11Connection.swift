@@ -32,7 +32,7 @@ private enum HTTP11Proxy {
     guard let rows = box.rows else { throw URLError(.cannotConnectToHost) }
     return rows
   }
-  private static func choose(_ rows: [Row], _ url: URL, depth: Int) throws -> ProxyConfiguration? {
+  private static func choose(_ rows: [Row], _ url: URL, depth: Int) throws -> PiliProxyConfiguration? {
     guard depth < 3, let row = rows.first, let kind = row[kCFProxyTypeKey as String] as? String
     else { throw ServiceError("无法读取系统代理") }
     if kind == kCFProxyTypeNone as String { return nil }
@@ -58,7 +58,7 @@ private enum HTTP11Proxy {
       let p = UInt16(exactly: n), p > 0, let port = NWEndpoint.Port(rawValue: p)
     else { throw ServiceError("系统代理地址无效") }
     let endpoint = NWEndpoint.hostPort(host: .init(host), port: port)
-    var proxy: ProxyConfiguration
+    var proxy: PiliProxyConfiguration
     if kind == kCFProxyTypeHTTP as String || kind == kCFProxyTypeHTTPS as String {
       proxy = .init(httpCONNECTProxy: endpoint)
     } else if kind == kCFProxyTypeSOCKS as String {
@@ -74,13 +74,13 @@ private enum HTTP11Proxy {
     }
     return proxy
   }
-  static func resolve(_ preference: APIProxy, url: URL) async throws -> ProxyConfiguration? {
+  static func resolve(_ preference: APIProxy, url: URL) async throws -> PiliProxyConfiguration? {
     if preference.enabled {
       let proxy = try preference.validated()
       guard let n = UInt16(proxy.port), let port = NWEndpoint.Port(rawValue: n) else {
         throw ServiceError("无效的接口代理")
       }
-      var config = ProxyConfiguration(
+      var config = PiliProxyConfiguration(
         httpCONNECTProxy: .hostPort(host: .init(proxy.host), port: port))
       config.allowFailover = false
       return config
@@ -105,7 +105,7 @@ private final class HTTP11Job: @unchecked Sendable {
   private var parser: HTTP11Reply, stopped = false,
     continuation: CheckedContinuation<HTTP11Result, Error>?
   private var deadline: DispatchWorkItem?
-  init(_ input: URLRequest, proxy: ProxyConfiguration?, limit: Int) throws {
+  init(_ input: URLRequest, proxy: PiliProxyConfiguration?, limit: Int) throws {
     guard let url = input.url, let name = url.host, let n = UInt16(exactly: url.port ?? 443),
       let port = NWEndpoint.Port(rawValue: n), n > 0
     else { throw URLError(.badURL) }
@@ -125,10 +125,10 @@ private final class HTTP11Job: @unchecked Sendable {
       }, queue)
     }
     let parameters = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
-    if let proxy {
+    if let proxy, #available(iOS 17.0, *) {
       let context = NWParameters.PrivacyContext(description: "PiliNative.HTTP11.proxy")
       context.disableLogging()
-      context.proxyConfigurations = [proxy]
+      context.proxyConfigurations = [proxy.raw]
       parameters.setPrivacyContext(context)
     }
     connection = NWConnection(host: .init(name), port: port, using: parameters)

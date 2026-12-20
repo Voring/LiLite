@@ -107,7 +107,7 @@ struct QRLoginView: View {
         Label("更多登录方式", systemImage: "ellipsis")
       }
     }
-    .navigationDestination(item: $extra) { kind in
+    .piliNavigationDestination(item: $extra) { kind in
       switch kind {
       case .web: WebsiteLogin().navigationTitle("网页登录").navigationBarTitleDisplayMode(.inline)
       case .webQR: WebQRLoginView().navigationTitle("网页二维码").navigationBarTitleDisplayMode(.inline)

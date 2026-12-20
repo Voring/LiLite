@@ -112,7 +112,7 @@ struct TheaterTools: View {
         model: model, preferences: model.preferences, picture: PictureSession.shared(model.engine),
         captions: model.captions, subject: subject, playlist: playlist != nil,
         route: $route, close: close)
-        .navigationDestination(item: $route) { page($0) }
+        .piliNavigationDestination(item: $route) { page($0) }
     }
     .scrollContentBackground(.hidden)
     .padding(insets)

@@ -59,7 +59,7 @@ struct NativeLoginForm: View {
       password = ""; code = ""
       Task { await accounts.refresh(); dismiss() }
     }
-    .navigationDestination(item: $forgot) { SitePage(url: $0) }
+    .piliNavigationDestination(item: $forgot) { SitePage(url: $0) }
     .navigationDestination(isPresented: $choosingRegion) { LoginRegionPicker(selected: $region) }
     .alert("扫码登录", isPresented: .init(get: { note != nil }, set: { if !$0 { note = nil } })) {
       Button("好") {}

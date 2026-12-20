@@ -60,11 +60,13 @@ struct APIProxy: Codable, Equatable {
   var endpoint: String { (host.contains(":") ? "[" + host + "]" : host) + ":" + port }
   #if canImport(Network)
     func apply(to config: URLSessionConfiguration) {
-      guard enabled, let n = UInt16(port), n > 0, let port = NWEndpoint.Port(rawValue: n) else {
-        return
-      }
-      let proxy = ProxyConfiguration(httpCONNECTProxy: .hostPort(host: .init(host), port: port))
-      config.proxyConfigurations = [proxy]
+      // iOS 17 才有的 ProxyConfiguration/proxyConfigurations 在 16.4 不存在，
+      // 这里统一走 CFNetwork 的代理字典（两代系统都支持）。
+      guard enabled, let n = UInt16(port), n > 0 else { return }
+      config.connectionProxyDictionary = [
+        "HTTPEnable": 1, "HTTPProxy": host, "HTTPPort": Int(n),
+        "HTTPSEnable": 1, "HTTPSProxy": host, "HTTPSPort": Int(n),
+      ]
     }
   #endif
 }

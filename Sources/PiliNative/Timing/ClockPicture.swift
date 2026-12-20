@@ -35,11 +35,11 @@ import UIKit
   }
   func clear() {
     isHidden = true
-    screen.sampleBufferRenderer.flush(removingDisplayedImage: true)
+    screen.flushAndRemoveImage()
     format = nil
   }
   func show(_ image: CVPixelBuffer, pts: CMTime) -> Bool {
-    let renderer = screen.sampleBufferRenderer
+    let renderer = screen
     if renderer.status == .failed { renderer.flush(removingDisplayedImage: true) }
     guard renderer.isReadyForMoreMediaData else { return false }
     if format.map({ CMVideoFormatDescriptionMatchesImageBuffer($0, imageBuffer: image) }) != true {

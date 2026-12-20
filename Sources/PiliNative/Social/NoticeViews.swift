@@ -115,7 +115,7 @@ struct NoticeFeed: View {
             }
           }
         }.id("\(uid):\(revision)").disabled(busy)
-          .navigationDestination(item: $route) { r in
+          .piliNavigationDestination(item: $route) { r in
             switch r {
             case .link(let l): LinkDestination(item: l)
             case .web(let u): SitePage(url: u).ignoresSafeArea()

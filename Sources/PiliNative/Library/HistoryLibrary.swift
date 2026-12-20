@@ -104,7 +104,7 @@ struct ProfileFullHistory: View {
         if term.isEmpty && !tabs.isEmpty { categories.padding(.vertical, 6) }
       }
     }
-    .navigationDestination(item: $visit) { mid in
+    .piliNavigationDestination(item: $visit) { mid in
       CreatorSpace(mid: mid, name: loaded.values.first { $0.record.author_mid == mid }?.record.author_name ?? "用户空间")
     }
     .task(id: uid) { await readPause() }

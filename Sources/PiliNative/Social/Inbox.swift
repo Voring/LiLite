@@ -207,7 +207,7 @@ struct Inbox: View {
       }
     }
     .navigationTitle("消息")
-    .navigationDestination(item: $notice) { NoticeFeed(kind: $0) }
+    .piliNavigationDestination(item: $notice) { NoticeFeed(kind: $0) }
     .navigationDestination(isPresented: $fans) { if let fansURL { SitePage(url: fansURL) } }
     .toolbar {
       if let owner {

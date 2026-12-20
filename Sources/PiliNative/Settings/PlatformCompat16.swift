@@ -10,27 +10,48 @@ import UIKit
 
 // MARK: - ContentUnavailableView (iOS 17)
 
-/// `ContentUnavailableView` 的降级版：同样的三种构造方式，样式对齐系统（标题 + 次要说明 + 操作）。
-struct ContentUnavailableView<LabelView: View, DescriptionView: View, ActionsView: View>: View {
-  private let label: LabelView
-  private let description: DescriptionView
-  private let actions: ActionsView
+/// `ContentUnavailableView` 的降级版：构造方式与系统一致，内部用 AnyView 抹掉三个泛型参数，
+/// 这样 `ContentUnavailableView.search` 这类静态成员也能直接写进 ViewBuilder。
+struct ContentUnavailableView: View {
+  private let labelContent: AnyView
+  private let descriptionContent: AnyView
+  private let actionsContent: AnyView
 
   init(
-    @ViewBuilder label: () -> LabelView,
-    @ViewBuilder description: () -> DescriptionView,
-    @ViewBuilder actions: () -> ActionsView
+    @ViewBuilder label: () -> some View,
+    @ViewBuilder description: () -> some View = { EmptyView() },
+    @ViewBuilder actions: () -> some View = { EmptyView() }
   ) {
-    self.label = label()
-    self.description = description()
-    self.actions = actions()
+    labelContent = AnyView(label())
+    descriptionContent = AnyView(description())
+    actionsContent = AnyView(actions())
+  }
+
+  init<S: StringProtocol>(_ title: S, systemImage name: String) {
+    self.init(label: { Label(String(title), systemImage: name) })
+  }
+
+  init<S: StringProtocol>(_ title: S, systemImage name: String, description: Text?) {
+    self.init(
+      label: { Label(String(title), systemImage: name) },
+      description: { description ?? Text("") })
+  }
+
+  init<S: StringProtocol>(
+    _ title: S, systemImage name: String, description: Text?,
+    @ViewBuilder actions: () -> some View
+  ) {
+    self.init(
+      label: { Label(String(title), systemImage: name) },
+      description: { description ?? Text("") },
+      actions: actions)
   }
 
   var body: some View {
     VStack(spacing: 12) {
-      label.font(.title2.weight(.semibold))
-      description.font(.subheadline).foregroundStyle(.secondary)
-      actions.padding(.top, 4)
+      labelContent.font(.title2.weight(.semibold))
+      descriptionContent.font(.subheadline).foregroundStyle(.secondary)
+      actionsContent.padding(.top, 4)
     }
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -38,27 +59,72 @@ struct ContentUnavailableView<LabelView: View, DescriptionView: View, ActionsVie
   }
 }
 
-extension ContentUnavailableView where DescriptionView == EmptyView, ActionsView == EmptyView {
-  /// `ContentUnavailableView("暂无内容", systemImage: "tray")`
-  init<S: StringProtocol>(_ title: S, systemImage name: String) {
-    self.init(label: { Label(String(title), systemImage: name) }, description: {}, actions: {})
+extension ContentUnavailableView {
+  static var search: ContentUnavailableView {
+    ContentUnavailableView(
+      label: { Label("无结果", systemImage: "magnifyingglass") },
+      description: { Text("换个关键词试试") })
   }
-  /// `ContentUnavailableView { Label(…) }`
-  init(@ViewBuilder label: () -> LabelView) {
-    self.init(label: label, description: {}, actions: {})
+
+  static func search(text: String) -> ContentUnavailableView {
+    ContentUnavailableView(
+      label: { Label("无结果", systemImage: "magnifyingglass") },
+      description: { Text("没有与“\(text)”相关的内容") })
   }
 }
 
-extension ContentUnavailableView where DescriptionView == Text, ActionsView == EmptyView {
-  /// `ContentUnavailableView("暂无内容", systemImage: "tray", description: Text("…"))`
-  init<S: StringProtocol>(_ title: S, systemImage name: String, description: Text?) {
-    self.init(
-      label: { Label(String(title), systemImage: name) },
-      description: { description ?? Text("") }, actions: {})
+#if canImport(Network)
+  import Network
+
+  /// `Network.ProxyConfiguration` 是 iOS 17 才有的。这里保存同样的信息（类型 + 端点 + 认证），
+  /// 只有 iOS 17 才转成真正能塞进 `NWParameters.PrivacyContext` 的对象；16.4 上 HTTP/1.1 走直连。
+  struct PiliProxyConfiguration {
+    enum Kind { case httpCONNECT, socksv5 }
+    let kind: Kind
+    let endpoint: NWEndpoint
+    var allowFailover = true
+    private var credential: (username: String, password: String)?
+
+    init(httpCONNECTProxy endpoint: NWEndpoint) {
+      kind = .httpCONNECT
+      self.endpoint = endpoint
+    }
+
+    init(socksv5Proxy endpoint: NWEndpoint) {
+      kind = .socksv5
+      self.endpoint = endpoint
+    }
+
+    mutating func applyCredential(username: String, password: String) {
+      credential = (username, password)
+    }
+
+    @available(iOS 17.0, *)
+    var raw: ProxyConfiguration {
+      var proxy: ProxyConfiguration =
+        kind == .httpCONNECT
+        ? .init(httpCONNECTProxy: endpoint) : .init(socksv5Proxy: endpoint)
+      proxy.allowFailover = allowFailover
+      if let credential { proxy.applyCredential(username: credential.username, password: credential.password) }
+      return proxy
+    }
   }
-  /// `ContentUnavailableView { Label(…) } description: { Text(…) }`
-  init(@ViewBuilder label: () -> LabelView, @ViewBuilder description: () -> DescriptionView) {
-    self.init(label: label, description: description, actions: {})
+#endif
+
+// MARK: - navigationDestination(item:destination:) (iOS 17)
+
+extension View {
+  /// iOS 17 才有「绑定可选值」的导航目标。16.4 上用 `isPresented` 版本转写：值非空即入栈，
+  /// 返回时把值清空。
+  func piliNavigationDestination<D: Hashable, C: View>(
+    item: Binding<D?>, @ViewBuilder destination: @escaping (D) -> C
+  ) -> some View {
+    navigationDestination(isPresented: Binding(
+      get: { item.wrappedValue != nil },
+      set: { if !$0 { item.wrappedValue = nil } }
+    )) {
+      if let value = item.wrappedValue { destination(value) }
+    }
   }
 }
 
@@ -171,6 +237,10 @@ extension View {
   func listSectionSpacing(_ spacing: CGFloat) -> some View { self }
   /// `.safeAreaPadding` 由 `safeAreaInset` 补出来：两者都是加在滚动内容的安全区上。
   func safeAreaPadding(_ length: CGFloat? = nil) -> some View { safeAreaPadding(.all, length) }
+  /// iOS 17 的三参 `safeAreaPadding(_ insets: EdgeInsets)`：16.4 上用 `padding` 近似。
+  func safeAreaPadding(_ insets: EdgeInsets) -> some View {
+    padding(insets)
+  }
   func safeAreaPadding(_ edges: Edge.Set, _ length: CGFloat? = nil) -> some View {
     modifier(SafeAreaPaddingCompat(edges: edges, length: length ?? 0))
   }
@@ -351,7 +421,7 @@ private struct ScrollPositionCompat<ID: Hashable>: ViewModifier {
 /// （Timer / NotificationCenter / AVPlayer 观察者），这里断言后同步执行。
 @inline(__always)
 func piliAssumeMainActor<T>(
-  file: StaticString = #fileID, line: UInt = #line, _ body: @MainActor () throws -> T
+  file: StaticString = #fileID, line: UInt = #line, _ body: @escaping @MainActor () throws -> T
 ) rethrows -> T {
   if #available(iOS 17, *) { return try MainActor.assumeIsolated { try body() } }
   precondition(Thread.isMainThread, "piliAssumeMainActor 必须在主线程调用", file: file, line: line)

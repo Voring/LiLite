@@ -89,7 +89,7 @@ struct SearchView: View {
       .navigationTitle(term.isEmpty ? "搜索" : term)
       .toolbar(.hidden, for: .navigationBar)
       .navigationDestination(isPresented: $openLink) { OpenSharedLink() }
-      .navigationDestination(item: $destination) { LinkDestination(item: $0) }
+      .piliNavigationDestination(item: $destination) { LinkDestination(item: $0) }
       .alert("搜索", isPresented: Binding(get: { issue != nil }, set: { if !$0 { issue = nil } })) {
         Button("好") {}
       } message: {

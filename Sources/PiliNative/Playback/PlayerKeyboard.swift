@@ -60,14 +60,16 @@ struct PlayerKeyboard: ViewModifier {
       canPlay: toggle != nil || player.playbackItem != nil, locked: locked)
   }
   private static var milliseconds: Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
+  /// `KeyEquivalent` 的 `==` 是 iOS 17 才有的，16.4 上比字符值。
+  private static func same(_ a: KeyEquivalent, _ b: KeyEquivalent) -> Bool { a.character == b.character }
   private static func key(_ press: PiliKeyPress) -> PlayerKey? {
     let v = press.key
-    if v == .return { return .enter }
-    if v == .space { return .space }
-    if v == .leftArrow { return .left }
-    if v == .rightArrow { return .right }
-    if v == .upArrow { return .up }
-    if v == .downArrow { return .down }
+    if same(v, .return) { return .enter }
+    if same(v, .space) { return .space }
+    if same(v, .leftArrow) { return .left }
+    if same(v, .rightArrow) { return .right }
+    if same(v, .upArrow) { return .up }
+    if same(v, .downArrow) { return .down }
     switch String(v.character).lowercased() {
     case "q": return .q
     case "r": return .r

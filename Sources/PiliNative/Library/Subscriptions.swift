@@ -60,8 +60,8 @@ struct Subscriptions: View {
         Button("取消订阅", systemImage: "minus.circle", role: .destructive) { pending = s }
       }.swipeActions { Button("取消订阅", role: .destructive) { pending = s } }
     }.id("\(uid):\(revision)").navigationTitle("我的订阅")
-      .navigationDestination(item: $cover) { NativeGallery([.init($0)]) }
-      .navigationDestination(item: $creator) { CreatorSpace(mid: $0, name: creatorName) }
+      .piliNavigationDestination(item: $cover) { NativeGallery([.init($0)]) }
+      .piliNavigationDestination(item: $creator) { CreatorSpace(mid: $0, name: creatorName) }
       .confirmationDialog(
         "取消订阅？", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
         presenting: pending
@@ -146,8 +146,8 @@ struct SubscriptionCollection: View {
       VideoLink(video: $0, hidesOwner: true)
     }
     .id("\(uid):\(reverse)").navigationTitle(info.name)
-    .navigationDestination(item: $cover) { NativeGallery([.init($0)]) }
-    .navigationDestination(item: $creator) {
+    .piliNavigationDestination(item: $cover) { NativeGallery([.init($0)]) }
+    .piliNavigationDestination(item: $creator) {
       CreatorSpace(mid: $0, name: info.upper?.name ?? item.upper?.name ?? "用户空间")
     }
     .toolbar {

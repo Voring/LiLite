@@ -65,7 +65,7 @@ private struct ReviewList: View {
         review(r)
       }.id("\(long):\(sort):\(revision)")
     }.navigationTitle("点评")
-    .navigationDestination(item: $route) { r in
+    .piliNavigationDestination(item: $route) { r in
       switch r {
       case .creator(let mid, let name): CreatorSpace(mid: mid, name: name)
       case .article(let id): ArticleReader(id: id)

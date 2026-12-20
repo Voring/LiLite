@@ -104,7 +104,7 @@ struct MyReplies: View {
     }
     .environment(\.replyOpenLink, StableAction(linkToken) { route = .link($0) })
     .environment(\.inListRows, true)
-    .navigationDestination(item: $route) { r in
+    .piliNavigationDestination(item: $route) { r in
       switch r {
       case .link(let item): LinkDestination(item: item)
       case .article(let id): ArticleReader(id: id)

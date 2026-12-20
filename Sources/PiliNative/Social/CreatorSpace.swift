@@ -111,7 +111,7 @@ struct CreatorSpace: View {
         }
       }
     }
-    .navigationDestination(item: $route) { destination($0) }
+    .piliNavigationDestination(item: $route) { destination($0) }
     .momentNavigation()
     .piliSheet(isPresented: $showPerson) {
       if let person = header {
