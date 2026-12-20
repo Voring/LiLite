@@ -10,6 +10,9 @@ from apple_seal import verify_development
 from pathlib import Path
 
 MULTICAST = "com.apple.developer.networking.multicast"
+# The package must be built for exactly this minimum: LiLite ships for iOS 17, the 16.4 port for
+# iOS 16.4. It is one constant so the check and the target cannot drift apart.
+EXPECTED_MINIMUM = (16, 4, 0)
 BASE_BUNDLE_ID = "com.liuliuya.PiliNative"
 
 def require(ok, reason):
@@ -59,7 +62,7 @@ def device_executable(blob, info):
     version=info.get("MinimumOSVersion","").split(".")
     require(len(version) in (2,3) and all(s.isdecimal() for s in version),"Invalid minimum iOS version")
     declared=tuple(map(int,version))+(0,)*(3-len(version))
-    require(declared==(minimum>>16,(minimum>>8)&255,minimum&255) and declared==(17,0,0),"Deployment target mismatch")
+    require(declared==(minimum>>16,(minimum>>8)&255,minimum&255) and declared==EXPECTED_MINIMUM,"Deployment target mismatch")
     sdk=platforms[0][2]
     sdk_version=(sdk>>16,(sdk>>8)&255,sdk&255)
     name=info.get("DTSDKName", "")
