@@ -141,4 +141,10 @@ jobs:
           [ -f dist/MPV-relink.tar.gz ] && FILES+=(dist/MPV-relink.tar.gz)
           NOTES="未签名 IPA（iOS 16.4 及以上），用 AltStore / SideStore / TrollStore 等自签工具安装。
           构建自 ${GITHUB_SHA:0:7}，Xcode $(xcodebuild -version | awk 'NR==1{print $2}')。"
-          gh release create "$TAG" "${FILES[@]}" --title "LiLite ${TAG}" --notes "$NOTES" --generate-notes $PRE
+          # nightly 这类固定 tag 会反复用：已有的 release 就替换附件，而不是直接失败。
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+            gh release edit "$TAG" --title "LiLite ${TAG}" --notes "$NOTES" $PRE
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "LiLite ${TAG}" --notes "$NOTES" --generate-notes $PRE
+          fi
