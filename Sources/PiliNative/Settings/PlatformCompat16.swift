@@ -121,16 +121,35 @@ extension ShapeStyle where Self == Color {
 // MARK: - navigationDestination(item:destination:) (iOS 17)
 
 extension View {
-  /// iOS 17 才有「绑定可选值」的导航目标。16.4 上用 `isPresented` 版本转写：值非空即入栈，
-  /// 返回时把值清空。
+  /// iOS 17 才有「绑定可选值」的导航目标。
+  ///
+  /// 16.4 上不能拿 `navigationDestination(isPresented:)` 顶替：它只能挂在导航栈的页面上，
+  /// 一旦这页又推入一页（详情页 → 底部推荐视频的详情页），栈里就出现两份同名目标，推入停在
+  /// 半路、整页不再响应。隐藏的 `NavigationLink(isActive:)` 是每个页面自己的一条链接，叠几层
+  /// 都不会互相干扰。
+  @ViewBuilder
   func piliNavigationDestination<D: Hashable, C: View>(
     item: Binding<D?>, @ViewBuilder destination: @escaping (D) -> C
   ) -> some View {
-    navigationDestination(isPresented: Binding(
-      get: { item.wrappedValue != nil },
-      set: { if !$0 { item.wrappedValue = nil } }
-    )) {
-      if let value = item.wrappedValue { destination(value) }
+    if #available(iOS 17.0, *) {
+      navigationDestination(item: item, destination: destination)
+    } else {
+      background {
+        NavigationLink(
+          isActive: Binding(
+            get: { item.wrappedValue != nil },
+            set: { if !$0 { item.wrappedValue = nil } }
+          )
+        ) {
+          if let value = item.wrappedValue { destination(value) } else { EmptyView() }
+        } label: {
+          EmptyView()
+        }
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+      }
     }
   }
 }
