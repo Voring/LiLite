@@ -233,8 +233,10 @@ struct FeedView: View {
   private func headerInsets(_ proxy: GeometryProxy, top: CGFloat) -> FeedHeaderInsets {
     let width: CGFloat = proxy.size.width
     guard #available(iOS 27.1, *), !interfaceScaled else { return FeedHeaderInsets(width: width) }
-    let divisions: [CGRect] = proxy.reservedRegions(kind: .division).filter(\.isActive).map(\.frame)
-    let occlusions: [CGRect] = proxy.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame)
+    // `reservedRegions` needs the iOS 27.1 SDK, which Xcode 26.3 does not have: no fold or
+    // occlusion is reported here and the header keeps the plain safe-area inset.
+    let divisions: [CGRect] = []
+    let occlusions: [CGRect] = []
     var insets = FeedHeaderInsets.avoiding(width: width, height: headerHeight + top,
       divisions: divisions, occlusions: occlusions)
     insets.width = width

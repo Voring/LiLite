@@ -57,16 +57,27 @@ struct CreatorGuards: View {
     PageList(empty: "暂无大航海成员", autoMore: true) { cursor in
       try await load(cursor)
     } row: { entry in
-      let r = entry.member
-      PlainRowLink {
-        CreatorSpace(mid: r.uid, name: r.username ?? "用户")
-      } label: {
-        RankedPersonRow(
-          rank: entry.rank, avatar: r.face.flatMap(httpsURL), name: r.username ?? "用户",
-          tag: r.guard_level.flatMap { [1: "总督", 2: "提督", 3: "舰长"][$0] },
-          tagColor: r.guard_level == 1 ? .red : r.guard_level == 2 ? .purple : .blue)
-      }
+      row(entry)
     }.id(accounts.state.active).navigationTitle(Text((name.map { $0 + "的" } ?? "") + "舰队" + (total.map { "（" + String($0) + "）" } ?? "")))
+  }
+  private func row(_ entry: Ranked) -> some View {
+    let member: Payload.Row = entry.member
+    let name: String = member.username ?? "用户"
+    let avatar: URL? = member.face.flatMap(httpsURL)
+    let tag: String? = member.guard_level.flatMap { level in
+      switch level {
+      case 1: return "总督"
+      case 2: return "提督"
+      case 3: return "舰长"
+      default: return nil
+      }
+    }
+    let color: Color = member.guard_level == 1 ? .red : (member.guard_level == 2 ? .purple : .blue)
+    return PlainRowLink {
+      CreatorSpace(mid: member.uid, name: name)
+    } label: {
+      RankedPersonRow(rank: entry.rank, avatar: avatar, name: name, tag: tag, tagColor: color)
+    }
   }
   private func load(_ cursor: String?) async throws -> Page<Ranked> {
     let page = Int(cursor ?? "1") ?? 1

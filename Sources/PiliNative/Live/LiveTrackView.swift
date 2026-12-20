@@ -61,11 +61,15 @@ struct LiveTrackView: View {
     (shield?.keyword_list ?? []).map { "k:" + $0 }
       + (shield?.shield_user_list ?? []).map { "u:" + String($0.uid) }
   }
+  private var overlay: BulletOverlay {
+    let items: [Bullet] = timeline.entries.map(\.bullet)
+    let revision: UUID = timeline.revision
+    let clock: (any PlaybackEngine)? = player
+    return BulletOverlay(items: items, time: 0, revision: revision,
+      clock: clock, inspector: inspector, fullscreen: fullscreen)
+  }
   var body: some View {
-    BulletOverlay(
-      items: timeline.entries.map(\.bullet), time: 0, revision: timeline.revision,
-      clock: player, inspector: inspector, fullscreen: fullscreen
-    )
+    overlay
     .onAppear { refresh(fresh: true) }
     .onChange(of: chat.lines.last?.id) { _, _ in refresh(fresh: false) }
     .onChange(of: rules) { _, _ in refresh(fresh: false) }

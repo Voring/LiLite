@@ -50,15 +50,9 @@ enum DeviceFold {
       // page out for a tabletop posture, its picture letterboxed, for most of a second. A fold
       // runs within the window, so one reaching past this view's sides (and any safe area
       // beside them) is not this screen's.
-      let inset = proxy.safeAreaInsets
-      let slack: CGFloat = inset.leading + inset.trailing + 1
-      let width: CGFloat = proxy.size.width + slack
-      let regions = proxy.reservedRegions(kind: .division)
-      for region in regions {
-        let frame: CGRect = region.frame
-        guard region.isActive else { continue }
-        if frame.minX >= -slack && frame.maxX <= width { return frame }
-      }
+      // `GeometryProxy.reservedRegions` only ships with the iOS 27.1 SDK; building the 16.4 port
+      // with Xcode 26.3 has no such member, so no fold is reported and layouts use the phone's.
+      _ = proxy
       return nil
     }
     return nil
