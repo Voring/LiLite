@@ -124,7 +124,7 @@ struct RelationsList: View {
       }
     }
     .id("\(query):\(revision):\(fans || !query.isEmpty ? 0 : order):\(accounts.state.active ?? "")")
-    .navigationTitle((remoteName.map { $0 + "的" } ?? "") + (fans ? "粉丝" : "关注"))
+    .navigationTitle(Text((remoteName.map { $0 + "的" } ?? "") + (fans ? "粉丝" : "关注")))
     .task(id: uid + ":" + (accounts.state.active ?? "")) {
       let actor = accounts.state.active
       remoteName = nil

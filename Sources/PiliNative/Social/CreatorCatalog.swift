@@ -71,6 +71,6 @@ struct CreatorGuards: View {
           tag: r.guard_level.flatMap { [1: "总督", 2: "提督", 3: "舰长"][$0] },
           tagColor: r.guard_level == 1 ? .red : r.guard_level == 2 ? .purple : .blue)
       }
-    }.id(accounts.state.active).navigationTitle((name.map { $0 + "的" } ?? "") + "舰队" + (total.map { "（" + String($0) + "）" } ?? ""))
+    }.id(accounts.state.active).navigationTitle(Text((name.map { $0 + "的" } ?? "") + "舰队" + (total.map { "（" + String($0) + "）" } ?? "")))
   }
 }

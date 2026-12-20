@@ -232,7 +232,7 @@ struct OfflinePlayer: View {
         }
       }
       .modifier(PlaybackEdgeInsets(fullscreen: true))
-      .navigationTitle(video.part.isEmpty ? video.title : video.part).navigationBarTitleDisplayMode(
+      .navigationTitle(Text(video.part.isEmpty ? video.title : video.part)).navigationBarTitleDisplayMode(
         .inline
       )
       .interactiveDismissDisabled(locked)
