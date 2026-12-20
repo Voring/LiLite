@@ -1,0 +1,112 @@
+name: Build IPA
+
+# 打完 tag 推送即自动出包并发 Release；也可以在 Actions 页面手动跑一次（自定 tag 名）。
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag（例如 v1.4.0-ios16.4）"
+        required: true
+        default: "nightly"
+      prerelease:
+        description: "标记为 pre-release"
+        type: boolean
+        default: true
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # MediaKit 的 ffmpeg / mpv 交叉编译 + 17 万行 Swift 全量编译，macOS 上要跑很久。
+    runs-on: macos-15
+    timeout-minutes: 350
+    env:
+      # runner 是 3 核 M1，默认 -j8 会互相拖慢
+      PILI_MEDIA_JOBS: "4"
+      PILI_SUBTITLE_JOBS: "4"
+      PILI_MPV_JOBS: "4"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install toolchain
+        run: |
+          brew install meson ninja pkg-config nasm
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          xcodebuild -version
+          meson --version && ninja --version && pkg-config --version
+
+      # 原生库（ffmpeg/dav1d/mpv/libass/harfbuzz…）与 Firebase 切片：一次编译，之后靠缓存增量。
+      - name: Cache native deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/piliplus-native
+            FirebaseSDK
+          key: pili-native-${{ runner.os }}-${{ hashFiles('MediaKit/build-*.sh', 'MediaKit/build-*.py', 'Tools/firebase_sdk.py') }}
+          restore-keys: |
+            pili-native-${{ runner.os }}-
+
+      # 等价于本地 `./build.sh --release`：先编 MediaKit 静态库 + 铺 Firebase，再 archive、打未签名 ipa。
+      - name: Build unsigned IPA
+        run: bash build.sh --release
+
+      - name: Inspect output
+        run: ls -lh dist/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiLite-ipa
+          path: |
+            dist/*.ipa
+            dist/*.dSYM.zip
+          if-no-files-found: error
+
+      - name: Package LGPL relink material
+        run: |
+          if [ -d dist/MPV ]; then
+            tar -C dist -czf dist/MPV-relink.tar.gz MPV
+            ls -lh dist/MPV-relink.tar.gz
+          fi
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            TAG="${INPUT_TAG}"
+            PRE=""
+            if [ "${INPUT_PRERELEASE}" = "true" ]; then PRE="--prerelease"; fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+            PRE=""
+          fi
+          cp dist/PiliNative-release-unsigned.ipa "dist/LiLite-${TAG}.ipa"
+          FILES=("dist/LiLite-${TAG}.ipa")
+          [ -f dist/PiliNative-release-unsigned.dSYM.zip ] && FILES+=(dist/PiliNative-release-unsigned.dSYM.zip)
+          [ -f dist/MPV-relink.tar.gz ] && FILES+=(dist/MPV-relink.tar.gz)
+          NOTES="未签名 IPA（iOS 16.4 及以上），用 AltStore / SideStore / TrollStore 等自签工具安装。
+          构建自 ${GITHUB_SHA:0:7}，Xcode $(xcodebuild -version | head -1 | awk '{print $2}')。"
+          gh release create "$TAG" "${FILES[@]}" --title "LiLite ${TAG}" --notes "$NOTES" --generate-notes $PRE
