@@ -40,7 +40,7 @@ import UIKit
   }
   func show(_ image: CVPixelBuffer, pts: CMTime) -> Bool {
     let renderer = screen
-    if renderer.status == .failed { renderer.flush(removingDisplayedImage: true) }
+    if renderer.status == .failed { renderer.flushAndRemoveImage() }
     guard renderer.isReadyForMoreMediaData else { return false }
     if format.map({ CMVideoFormatDescriptionMatchesImageBuffer($0, imageBuffer: image) }) != true {
       guard

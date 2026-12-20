@@ -111,6 +111,13 @@ extension ContentUnavailableView {
   }
 #endif
 
+// MARK: - ShapeStyle.separator (iOS 17)
+
+extension ShapeStyle where Self == Color {
+  /// iOS 17 的 `.separator`（分隔线颜色）。16.4 上用 UIColor 的同名颜色。
+  static var separator: Color { Color(uiColor: .separator) }
+}
+
 // MARK: - navigationDestination(item:destination:) (iOS 17)
 
 extension View {
@@ -421,13 +428,12 @@ private struct ScrollPositionCompat<ID: Hashable>: ViewModifier {
 /// （Timer / NotificationCenter / AVPlayer 观察者），这里断言后同步执行。
 @inline(__always)
 func piliAssumeMainActor<T>(
-  file: StaticString = #fileID, line: UInt = #line, _ body: @escaping @MainActor () throws -> T
+  file: StaticString = #fileID, line: UInt = #line, _ body: @MainActor () throws -> T
 ) rethrows -> T {
   if #available(iOS 17, *) { return try MainActor.assumeIsolated { try body() } }
   precondition(Thread.isMainThread, "piliAssumeMainActor 必须在主线程调用", file: file, line: line)
-  // 演员隔离是编译期信息，函数引用是 thick pointer：同签名直转后同步调用。
-  let run = unsafeBitCast(body, to: (() throws -> T).self)
-  return try run()
+  // 16.4 没有 assumeIsolated：断言已在主线程，直接同步执行。
+  return try body()
 }
 
 // MARK: - 键盘焦点与按键 (iOS 17)

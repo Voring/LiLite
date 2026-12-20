@@ -149,7 +149,7 @@ struct AvatarEditor: View {
       .onChanged { g in
         let start = pinchStart ?? scale
         pinchStart = start
-        scale = min(4, max(1, start * Double(g.magnification)))
+        scale = min(4, max(1, start * Double(g)))
       }
       .onEnded { _ in pinchStart = nil }
   }
