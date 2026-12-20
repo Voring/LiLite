@@ -58,9 +58,12 @@ struct LiveTrackView: View {
   @ObservedObject var timeline: LiveOverlayTimeline
   let player: AVPlayer, shield: LiveShield?, inspector: BulletInspector?, fullscreen: Bool
   private var rules: [String] {
-    (shield?.keyword_list ?? []).map { "k:" + $0 }
-      + (shield?.shield_user_list ?? []).map { "u:" + String($0.uid) }
+    let keys: [String] = (shield?.keyword_list ?? []).map { keyword in "k:" + keyword }
+    let users: [String] = (shield?.shield_user_list ?? []).map { user in "u:" + String(user.uid) }
+    return keys + users
   }
+  private var lastLineID: UUID? { chat.lines.last?.id }
+  private var playerID: ObjectIdentifier { ObjectIdentifier(player) }
   private var overlay: BulletOverlay {
     let items: [Bullet] = timeline.entries.map(\.bullet)
     let revision: UUID = timeline.revision
@@ -71,9 +74,9 @@ struct LiveTrackView: View {
   var body: some View {
     overlay
     .onAppear { refresh(fresh: true) }
-    .onChange(of: chat.lines.last?.id) { _, _ in refresh(fresh: false) }
+    .onChange(of: lastLineID) { _, _ in refresh(fresh: false) }
     .onChange(of: rules) { _, _ in refresh(fresh: false) }
-    .onChange(of: ObjectIdentifier(player)) { _, _ in refresh(fresh: true) }
+    .onChange(of: playerID) { _, _ in refresh(fresh: true) }
     .allowsHitTesting(false)
   }
   private func refresh(fresh: Bool) {

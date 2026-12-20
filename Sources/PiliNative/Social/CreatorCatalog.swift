@@ -58,7 +58,12 @@ struct CreatorGuards: View {
       try await load(cursor)
     } row: { entry in
       row(entry)
-    }.id(accounts.state.active).navigationTitle(Text((name.map { $0 + "的" } ?? "") + "舰队" + (total.map { "（" + String($0) + "）" } ?? "")))
+    }.id(accounts.state.active).navigationTitle(caption)
+  }
+  private var caption: String {
+    let prefix: String = name.map { owner in owner + "的" } ?? ""
+    let count: String = total.map { number in "（" + String(number) + "）" } ?? ""
+    return prefix + "舰队" + count
   }
   private func row(_ entry: Ranked) -> some View {
     let member: Payload.Row = entry.member
