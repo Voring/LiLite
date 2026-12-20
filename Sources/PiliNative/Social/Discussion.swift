@@ -1095,7 +1095,7 @@ struct Discussion: View {
       in: RoundedRectangle(cornerRadius: 8, style: .continuous))
   }
   private func previewLine(_ child: Reply) -> some View {
-    let name = Text(child.member?.uname ?? "用户").foregroundColor(.tint)
+    let name = Text(child.member?.uname ?? "用户").foregroundColor(Color.accentColor)
     let up = child.mid != nil && child.mid == subjectOwner ? Text(" UP").font(.caption2.weight(.bold)).foregroundColor(.pink) : Text("")
     let pictures = (child.content.pictures?.count ?? 0) > 0 ? Text(" [图片]").foregroundColor(.secondary) : Text("")
     return (name + up + Text(": ") + Text(child.content.message).foregroundColor(.primary.opacity(0.85)) + pictures)

@@ -428,12 +428,12 @@ private struct ScrollPositionCompat<ID: Hashable>: ViewModifier {
 /// （Timer / NotificationCenter / AVPlayer 观察者），这里断言后同步执行。
 @inline(__always)
 func piliAssumeMainActor<T>(
-  file: StaticString = #fileID, line: UInt = #line, _ body: @MainActor () throws -> T
-) rethrows -> T {
-  if #available(iOS 17, *) { return try MainActor.assumeIsolated { try body() } }
+  file: StaticString = #fileID, line: UInt = #line, _ body: @MainActor () -> T
+) -> T {
+  if #available(iOS 17, *) { return MainActor.assumeIsolated(body) }
   precondition(Thread.isMainThread, "piliAssumeMainActor 必须在主线程调用", file: file, line: line)
   // 16.4 没有 assumeIsolated：断言已在主线程，直接同步执行。
-  return try body()
+  return body()
 }
 
 // MARK: - 键盘焦点与按键 (iOS 17)
